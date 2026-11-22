@@ -1,0 +1,2400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>요한복음2장 영어 암송</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://sfollower.github.io" crossorigin>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.js"></script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.04); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 4px; }
+    
+    .blank-input {
+      display: inline-block;
+      text-align: center;
+      font-weight: 700;
+      font-family: inherit;
+      border-bottom: 2px solid #3b82f6;
+      background-color: rgba(59, 130, 246, 0.08);
+      padding: 2px 7px;
+      margin: 2px 3px;
+      border-radius: 5px;
+      transition: all 0.15s ease;
+      outline: none;
+      min-width: 52px;
+      font-size: 0.95em;
+    }
+    .blank-input:focus {
+      background-color: rgba(59, 130, 246, 0.18);
+      border-bottom-color: #1d4ed8;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+    }
+    .blank-input.correct {
+      background-color: rgba(34, 197, 94, 0.16);
+      border-bottom-color: #16a34a;
+      color: #15803d;
+    }
+    .blank-input.wrong {
+      background-color: rgba(239, 68, 68, 0.16);
+      border-bottom-color: #dc2626;
+      color: #b91c1c;
+    }
+    .flash-blank-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 52px;
+      padding: 2px 8px;
+      margin: 2px 3px;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 0.94em;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      letter-spacing: 0.01em;
+    }
+    .flash-blank-btn.hidden-mode {
+      background-color: #f1f5f9;
+      color: #64748b;
+      border: 1px dashed #94a3b8;
+    }
+    .flash-blank-btn.revealed-mode {
+      background-color: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+
+    .custom-gradient-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      outline: none;
+      border-radius: 9999px;
+      background: #e2e8f0;
+    }
+    .custom-gradient-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+    .speed-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #e2e8f0;
+      outline: none;
+    }
+    .speed-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #4f46e5;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .note-grid-ruled {
+      background-image: linear-gradient(#e2e8f0 1px, transparent 1px);
+      background-size: 100% 28px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col font-sans select-none">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+    <div class="max-w-7xl mx-auto px-2 sm:px-5 py-1.5 sm:py-2.5 flex flex-col gap-1.5 sm:gap-2.5">
+      
+      <div class="flex items-center justify-between gap-1.5 sm:gap-2.5 flex-wrap">
+        <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-md shadow-indigo-500/20 shrink-0">
+            <i data-lucide="book-open" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+              <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-slate-900 leading-tight">영어암송</h1>
+              <div class="inline-flex items-center gap-1 bg-slate-100 px-2 py-1 sm:py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 shadow-2xs min-h-[34px] sm:min-h-[38px]">
+                <i data-lucide="repeat" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-600"></i>
+                <span class="text-[11px] sm:text-xs">반복:</span>
+                <select id="header-repeat-select" onchange="setPlayRepeatCount(this.value)" class="text-xs sm:text-sm font-black bg-white border border-slate-300 rounded px-1.5 py-1 text-indigo-700 outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer">
+                  <option value="1">1회</option>
+                  <option value="2">2회</option>
+                  <option value="3">3회</option>
+                  <option value="4">4회</option>
+                  <option value="5" selected>5회</option>
+                  <option value="6">6회</option>
+                  <option value="7">7회</option>
+                  <option value="8">8회</option>
+                  <option value="9">9회</option>
+                  <option value="10">10회</option>
+                </select>
+              </div>
+              <!-- 헤더 배속 조절 버튼 (< 0.8x >) -->
+              <div class="inline-flex items-center bg-slate-100 px-1.5 py-1 sm:py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 shadow-2xs min-h-[34px] sm:min-h-[38px]">
+                <button onclick="adjustPlaybackSpeed(-0.05)" class="px-2 sm:px-2.5 py-1 hover:bg-white hover:text-indigo-600 rounded transition font-black text-slate-600 active:scale-90 text-xs sm:text-sm" title="배속 느리게 (-0.05x)">&lt;</button>
+                <span id="header-speed-display" class="px-1.5 sm:px-2 font-mono text-xs sm:text-sm font-black text-indigo-700 min-w-[44px] text-center select-none">0.8x</span>
+                <button onclick="adjustPlaybackSpeed(0.05)" class="px-2 sm:px-2.5 py-1 hover:bg-white hover:text-indigo-600 rounded transition font-black text-slate-600 active:scale-90 text-xs sm:text-sm" title="배속 빠르게 (+0.05x)">&gt;</button>
+              </div>
+            </div>
+            <p class="hidden sm:block text-[11px] text-slate-400 font-medium">영문 본문 암기 · 낭독 훈련 (1~25절 + 찬송가 40장)</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <div id="drive-sync-pill" class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-[11px] sm:text-xs font-semibold text-slate-600 min-h-[32px] sm:min-h-[36px]">
+            <span id="drive-sync-led" class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="drive-sync-label">파일 준비</span>
+          </div>
+
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-300 text-xs font-bold shadow-2xs items-center">
+            <button id="btn-mode-all" onclick="setPlayScopeMode('all')" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-slate-600 hover:text-slate-900 font-bold transition-all flex items-center gap-1 text-xs sm:text-sm min-h-[34px] sm:min-h-[40px]" title="모든 구절(1~30)을 차례대로 재생">
+              <i data-lucide="list-music" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+              <span>전체재생</span>
+            </button>
+            <button id="btn-mode-select" onclick="setPlayScopeMode('select')" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-slate-600 hover:text-slate-900 font-bold transition-all flex items-center gap-1 text-xs sm:text-sm min-h-[34px] sm:min-h-[40px]" title="원하는 구절만 골라서 세트로 반복 재생">
+              <i data-lucide="check-square" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+              <span>선택재생</span>
+            </button>
+            <button id="btn-mode-range" onclick="setPlayScopeMode('range')" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-indigo-600 text-white font-black shadow-xs transition-all flex items-center gap-1 text-xs sm:text-sm min-h-[34px] sm:min-h-[40px]" title="시작과 끝 2개 구절을 선택해 구간 반복 재생">
+              <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+              <span>구간재생</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 모바일 자동 재생 가이드 -->
+      <div id="mobile-autoplay-banner" class="hidden w-full bg-gradient-to-r from-indigo-600 to-blue-600 text-white px-3 py-1.5 rounded-xl shadow-md flex items-center justify-between gap-2 text-xs animate-pulse cursor-pointer select-none" onclick="unlockAndPlayAudio()">
+        <div class="flex items-center gap-1.5">
+          <div class="w-5 h-5 rounded-md bg-white/20 flex items-center justify-center shrink-0">
+            <i data-lucide="play" class="w-3 h-3 fill-white"></i>
+          </div>
+          <span class="font-bold text-[11px] sm:text-xs">터치 시 성경 낭독이 자동 재생됩니다.</span>
+        </div>
+        <button class="px-2 py-0.5 rounded bg-white text-indigo-700 font-extrabold text-[10px] sm:text-[11px] shadow-xs shrink-0">
+          지금 듣기
+        </button>
+      </div>
+
+      <!-- 프로그레스 바 -->
+      <div id="drive-progress-wrapper" class="w-full bg-slate-100 rounded-lg p-1.5 border border-slate-200 transition-all duration-300">
+        <div class="flex items-center justify-between text-[11px] mb-1">
+          <div class="flex items-center gap-1.5 font-bold text-indigo-700">
+            <i data-lucide="cloud-download" class="w-3.5 h-3.5 animate-bounce"></i>
+            <span id="progress-status-text">파일 불러오는 중...</span>
+          </div>
+          <span id="progress-percent-label" class="font-mono font-extrabold text-indigo-600">0%</span>
+        </div>
+        <div class="w-full bg-slate-200 h-1.5 sm:h-2 rounded-full overflow-hidden">
+          <div id="drive-progress-bar" class="bg-gradient-to-r from-indigo-500 via-blue-500 to-emerald-500 h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- 구절 번호 바 -->
+      <div id="verse-picker-wrapper" class="w-full bg-slate-100/90 rounded-xl sm:rounded-2xl p-1 sm:p-2 border border-slate-200 transition-all duration-200">
+        <div id="verse-picker-bar" class="flex flex-col gap-1 select-none w-full"></div>
+      </div>
+
+      <!-- 이전/다음 네비게이션 -->
+      <div class="flex items-center justify-between w-full gap-1.5 bg-slate-50 border border-slate-200 p-1.5 sm:p-2 rounded-xl">
+        <button onclick="prevQuestion()" class="px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm shadow-xs transition active:scale-95 flex items-center gap-1 shrink-0 min-h-[42px] sm:min-h-[48px]" title="이전 구절 (←)">
+          <i data-lucide="chevron-left" class="w-4 h-4 sm:w-4.5 sm:h-4.5"></i>
+          <span>이전</span>
+        </button>
+
+        <div class="flex items-center gap-1 sm:gap-2 px-1 truncate justify-center flex-1">
+          <span id="badge-case-no" class="px-2 sm:px-3 py-1 rounded-md text-xs sm:text-sm font-black bg-indigo-100 text-indigo-800 shrink-0">10절</span>
+          <span id="badge-seq" class="text-[11px] sm:text-xs text-slate-400 font-mono shrink-0">#10 / 30</span>
+          <h2 id="quiz-title" class="text-xs sm:text-base font-bold text-slate-900 truncate" title="구절 정보">요한복음 2장 10절</h2>
+        </div>
+
+        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <div class="flex items-center bg-white border border-slate-200 p-1 rounded-xl shadow-2xs gap-1">
+            <button id="btn-header-order-toggle" onclick="togglePlayOrder()" class="h-10 sm:h-12 px-2.5 sm:px-3 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-indigo-700 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1 transition shadow-2xs border border-slate-200" title="재생 순서 전환">
+              <span id="label-header-order-mode">순차</span>
+              <i id="icon-header-order-mode" data-lucide="arrow-right" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-600"></i>
+            </button>
+
+            <button id="btn-header-play" onclick="playCurrentAudio()" class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white flex items-center justify-center transition shadow-xs" title="재생">
+              <i data-lucide="play" class="w-4 h-4 sm:w-5 sm:h-5 fill-white"></i>
+            </button>
+            <button onclick="pauseAudio()" class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-amber-500 hover:bg-amber-600 active:scale-95 text-white flex items-center justify-center transition shadow-xs" title="일시정지">
+              <i data-lucide="pause" class="w-4 h-4 sm:w-5 sm:h-5 fill-white"></i>
+            </button>
+            <button onclick="stopAudio()" class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg bg-slate-700 hover:bg-slate-800 active:scale-95 text-white flex items-center justify-center transition shadow-xs" title="정지">
+              <i data-lucide="square" class="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-white"></i>
+            </button>
+          </div>
+
+          <button onclick="nextQuestion()" class="px-3 sm:px-4.5 py-2.5 sm:py-3 min-h-[42px] sm:min-h-[48px] rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-extrabold text-xs sm:text-sm flex items-center gap-1 shadow-md shadow-indigo-500/25 active:scale-95 transition-all shrink-0" title="다음 구절 (→)">
+            <span>다음</span>
+            <i data-lucide="arrow-right-circle" class="w-4 h-4 sm:w-4.5 sm:h-4.5"></i>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Grid -->
+  <main class="flex-1 flex justify-center items-start p-1 sm:p-4">
+    <div id="device-container" class="w-full bg-white rounded-xl sm:rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden max-w-7xl">
+      <div class="grid grid-cols-1 lg:grid-cols-12 flex-1 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+        
+        <!-- [좌측 패널] -->
+        <div class="lg:col-span-5 flex flex-col bg-slate-50/50 p-2 sm:p-5 gap-2.5 sm:gap-4">
+          
+          <!-- 이미지 뷰어 -->
+          <div class="bg-white rounded-xl sm:rounded-2xl p-2 sm:p-4 border border-slate-200 shadow-sm flex flex-col gap-1.5 sm:gap-2.5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold">
+                  <i data-lucide="image" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+                </div>
+                <div>
+                  <h3 class="text-[11px] sm:text-xs font-bold text-slate-800">그림보기</h3>
+                  <p id="image-filename" class="text-[10px] sm:text-[11px] text-slate-400 font-mono truncate max-w-[120px] sm:max-w-[170px]">s10.jpg</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1 sm:gap-1.5 flex-wrap justify-end">
+                <div class="flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200 text-slate-600">
+                  <button onclick="zoomInlineImage(0.2)" class="p-1 hover:text-indigo-600 hover:bg-white rounded" title="확대 (+)">
+                    <i data-lucide="zoom-in" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i>
+                  </button>
+                  <button onclick="zoomInlineImage(-0.2)" class="p-1 hover:text-indigo-600 hover:bg-white rounded" title="축소 (-)">
+                    <i data-lucide="zoom-out" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i>
+                  </button>
+                  <span id="inline-zoom-percent" class="px-1 sm:px-1.5 py-0.5 text-[9px] sm:text-[10px] font-mono font-bold text-indigo-700 select-none">100%</span>
+                </div>
+                <button onclick="resetInlineImageZoom()" class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 text-slate-700 text-[10px] sm:text-[11px] font-bold flex items-center gap-0.5 sm:gap-1 border border-slate-200 transition" title="기본 크기">
+                  <i data-lucide="rotate-ccw" class="w-2.5 h-2.5 sm:w-3 sm:h-3 text-slate-500"></i>
+                  <span class="hidden xs:inline">기본 크기</span>
+                  <span class="xs:hidden">기본</span>
+                </button>
+                <button onclick="openImagePopupModal()" class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[10px] sm:text-[11px] font-bold flex items-center gap-0.5 sm:gap-1 border border-indigo-200 transition" title="팝업으로 크게 보기">
+                  <i data-lucide="maximize-2" class="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5"></i>
+                  <span>크게보기</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="inline-image-viewport" 
+                 class="relative w-full min-h-[200px] max-h-[80vh] sm:max-h-[75vh] bg-slate-950/5 rounded-lg sm:rounded-xl overflow-hidden border border-slate-200 flex items-center justify-center select-none cursor-default transition-all duration-300"
+                 onwheel="handleInlineWheel(event)"
+                 style="touch-action: pan-y;">
+              <div id="inline-image-stage" class="w-full flex items-center justify-center p-0.5 sm:p-2 pointer-events-none">
+                <img id="current-case-image" src="" alt="성경 삽화" class="hidden w-auto h-auto max-w-full max-h-[75vh] sm:max-h-[70vh] object-contain rounded select-none pointer-events-none shadow-xs">
+                <div id="image-placeholder" class="text-center p-6 sm:p-8">
+                  <i data-lucide="image-off" class="w-8 h-8 sm:w-10 sm:h-10 mx-auto text-slate-300 mb-1.5"></i>
+                  <p class="text-[11px] sm:text-xs text-slate-500 font-bold">이미지 파일 준비중</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-center pt-0.5">
+              <div id="inline-drag-guide-badge" class="text-slate-500 text-[10px] sm:text-[11px] flex items-center gap-1 font-medium select-none">
+                <i data-lucide="zoom-in" class="w-3 h-3 text-indigo-500"></i>
+                <span>확대 시 이동 가능 (휠/버튼 줌)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 성경 낭독 플레이어 -->
+          <div class="bg-white rounded-xl sm:rounded-2xl p-2.5 sm:p-5 border border-slate-200 shadow-sm flex flex-col gap-2.5 sm:gap-3.5">
+            <div class="flex flex-col gap-2 border-b border-slate-100 pb-2 sm:pb-3">
+              <div class="flex items-center justify-between flex-wrap gap-1.5">
+                <div class="flex items-center gap-1.5">
+                  <div class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                    <i data-lucide="volume-2" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i>
+                  </div>
+                  <span class="text-[11px] sm:text-xs font-bold text-indigo-700 tracking-wider">성경 낭독 플레이어</span>
+                  <span id="audio-track-number" class="text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono font-bold">#10 / 30</span>
+                </div>
+
+                <div class="inline-flex rounded-xl bg-slate-100 p-0.5 sm:p-1 border border-slate-200 shadow-xs">
+                  <button onclick="switchAudioChannel('낭독')" id="btn-audio-ch1" class="px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg bg-white text-indigo-700 font-extrabold text-[11px] sm:text-sm shadow-xs transition-all flex items-center gap-1">
+                    <i data-lucide="scissors" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-indigo-600"></i>
+                    <span>끊어 읽기</span>
+                  </button>
+                  <button onclick="switchAudioChannel('낭독2')" id="btn-audio-ch2" class="px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-slate-600 hover:text-slate-900 font-bold text-[11px] sm:text-sm transition-all flex items-center gap-1">
+                    <i data-lucide="sparkles" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-400"></i>
+                    <span>자연스러운 읽기</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="bg-indigo-50/60 rounded-xl p-2 sm:p-2.5 border border-indigo-100 flex items-center justify-between gap-2">
+                <div class="flex flex-col gap-0.5 truncate">
+                  <h4 id="audio-song-title" class="text-xs sm:text-base font-extrabold text-slate-900 truncate leading-tight">
+                    요한복음 2장 10절 (끊어 읽기)
+                  </h4>
+                  <div class="flex items-center gap-1.5 text-[10px] sm:text-xs text-indigo-600 font-medium">
+                    <i data-lucide="file-audio" class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0"></i>
+                    <span id="audio-filename" class="font-mono truncate font-semibold">b10.mp3</span>
+                    <span id="badge-zip-loaded" class="text-[9px] sm:text-[10px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded">GitHub</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 컨트롤 버튼 -->
+            <div class="flex items-center justify-center gap-1.5 sm:gap-2 py-0.5">
+              <button onclick="prevAudioTrack()" class="flex-1 max-w-[95px] py-2 sm:py-3 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center gap-1 border border-slate-200 shadow-xs active:scale-95 transition">
+                <i data-lucide="skip-back" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-700"></i>
+                <span>이전</span>
+              </button>
+
+              <button id="btn-player-play" onclick="playCurrentAudio()" class="flex-1 max-w-[110px] py-2 sm:py-3 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs flex items-center justify-center gap-1 sm:gap-1.5 shadow-md shadow-indigo-500/25 active:scale-95 transition">
+                <i data-lucide="play" class="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-white"></i>
+                <span id="label-player-play">재생</span>
+              </button>
+
+              <button id="btn-player-pause" onclick="pauseAudio()" class="flex-1 max-w-[110px] py-2 sm:py-3 px-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs flex items-center justify-center gap-1 sm:gap-1.5 shadow-md shadow-amber-500/25 active:scale-95 transition">
+                <i data-lucide="pause" class="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-white"></i>
+                <span id="label-player-pause">일시정지</span>
+              </button>
+
+              <button onclick="nextAudioTrack()" class="flex-1 max-w-[95px] py-2 sm:py-3 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center justify-center gap-1 border border-slate-200 shadow-xs active:scale-95 transition">
+                <span>다음</span>
+                <i data-lucide="skip-forward" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-700"></i>
+              </button>
+            </div>
+
+            <!-- 시크 바 -->
+            <div class="flex flex-col gap-1.5 sm:gap-2 bg-slate-50 p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border border-slate-200/80">
+              <div class="flex items-center justify-between text-[11px] sm:text-xs font-mono font-bold">
+                <div class="flex items-center gap-1.5 text-indigo-700">
+                  <span id="audio-play-indicator" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                  <span id="audio-current-time" class="font-extrabold">00:00</span>
+                </div>
+                <div class="text-slate-400">
+                  <span id="audio-duration-time">00:00</span>
+                </div>
+              </div>
+
+              <div class="relative flex items-center">
+                <input type="range" id="audio-seek-slider" min="0" max="100" value="0" step="0.1" 
+                  oninput="handleAudioSeek(this.value)" 
+                  class="custom-gradient-slider w-full h-2 rounded-full cursor-pointer relative z-10">
+              </div>
+            </div>
+
+            <!-- 자동재생 & 반복 옵션 -->
+            <div class="flex items-center justify-between flex-wrap gap-2 text-xs pt-0.5">
+              <button id="btn-toggle-autoplay" onclick="toggleAutoPlay()" class="px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold border border-indigo-300 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 flex items-center gap-1 sm:gap-1.5 transition">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5 text-indigo-600"></i>
+                <span id="label-autoplay">자동 재생 ON</span>
+              </button>
+
+              <div class="flex items-center gap-1 sm:gap-1.5 bg-slate-50 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold border border-slate-200 text-slate-700">
+                <i data-lucide="repeat" class="w-3.5 h-3.5 text-indigo-600"></i>
+                <span>반복 횟수:</span>
+                <select id="audio-repeat-select" onchange="setPlayRepeatCount(this.value)" class="text-[11px] sm:text-xs font-black bg-white border border-slate-300 rounded px-1 sm:px-1.5 py-0.5 text-indigo-700 outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer">
+                  <option value="1">1회</option>
+                  <option value="2">2회</option>
+                  <option value="3">3회</option>
+                  <option value="4">4회</option>
+                  <option value="5" selected>5회</option>
+                  <option value="6">6회</option>
+                  <option value="7">7회</option>
+                  <option value="8">8회</option>
+                  <option value="9">9회</option>
+                  <option value="10">10회</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 배속 설정 -->
+            <div class="flex flex-col gap-1.5 border-t border-slate-100 pt-2">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-600">
+                <span class="flex items-center gap-1 text-[11px] sm:text-xs">
+                  <i data-lucide="gauge" class="w-3.5 h-3.5 text-indigo-500"></i> 재생 배속:
+                  <span id="speed-auto-hint" class="text-[10px] text-indigo-500 font-normal">(성경: 0.8x / 찬송: 1.0x 자동)</span>
+                </span>
+                <div class="flex items-center gap-1 font-mono text-[11px] sm:text-xs text-indigo-600 bg-indigo-50 px-1.5 sm:px-2 py-0.5 rounded border border-indigo-100">
+                  <span id="speed-display-label">0.80</span><span>x</span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 pt-0.5">
+                <span class="text-[10px] text-slate-400 font-mono font-bold">0.5x</span>
+                <input type="range" id="speed-scroll-slider" min="0.5" max="2.0" step="0.05" value="0.8"
+                  oninput="handleSpeedSlider(this.value)"
+                  class="speed-slider flex-1 cursor-pointer">
+                <span class="text-[10px] text-slate-400 font-mono font-bold">2.0x</span>
+              </div>
+
+              <div class="flex items-center justify-between gap-1 pt-1 text-[10px] sm:text-[11px] flex-wrap">
+                <button onclick="setPlaybackSpeed(0.6)" class="speed-btn px-1.5 sm:px-2 py-0.5 rounded bg-slate-100 hover:bg-indigo-50 text-slate-600 font-bold transition" data-speed="0.6">0.6x</button>
+                <button onclick="setPlaybackSpeed(0.7)" class="speed-btn px-1.5 sm:px-2 py-0.5 rounded bg-slate-100 hover:bg-indigo-50 text-slate-600 font-bold transition" data-speed="0.7">0.7x</button>
+                <button onclick="setPlaybackSpeed(0.8)" class="speed-btn px-1.5 sm:px-2 py-0.5 rounded bg-indigo-600 text-white font-bold transition shadow-xs" data-speed="0.8">0.8x (성경)</button>
+                <button onclick="setPlaybackSpeed(0.9)" class="speed-btn px-1.5 sm:px-2 py-0.5 rounded bg-slate-100 hover:bg-indigo-50 text-slate-600 font-bold transition" data-speed="0.9">0.9x</button>
+                <button onclick="setPlaybackSpeed(1.0)" class="speed-btn px-1.5 sm:px-2 py-0.5 rounded bg-slate-100 hover:bg-indigo-50 text-slate-600 font-bold transition" data-speed="1.0">1.0x (찬송)</button>
+                <button onclick="setPlaybackSpeed(1.25)" class="speed-btn px-1.5 sm:px-2 py-0.5 rounded bg-slate-100 hover:bg-indigo-50 text-slate-600 font-bold transition" data-speed="1.25">1.25x</button>
+              </div>
+            </div>
+
+            <audio id="main-audio-player" class="hidden" preload="auto"></audio>
+            <div id="audio-status-banner" class="text-[10px] sm:text-[11px] text-slate-500 bg-slate-50 px-2 py-1 rounded-lg border border-slate-100 flex items-center justify-between">
+              <span id="audio-status-text" class="truncate pr-2">낭독 음원 대기 중...</span>
+              <span id="audio-repeat-badge" class="px-1.5 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-indigo-50 text-indigo-700 shrink-0">0 / 5회 완료</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- [우측 패널] -->
+        <div id="quiz-left-panel" class="lg:col-span-7 flex flex-col p-2.5 sm:p-5 bg-white">
+          <div class="flex items-center justify-between pb-2 sm:pb-3 border-b border-slate-100 flex-wrap gap-1.5">
+            <div class="flex items-center gap-1.5">
+              <span class="w-1.5 h-4 sm:w-2 sm:h-5 bg-indigo-600 rounded-full"></span>
+              <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">원스톱 순차 학습 & 빈칸 마스터</h3>
+            </div>
+            <div class="flex items-center gap-1.5 sm:gap-3 text-xs flex-wrap">
+              <div class="flex items-center gap-1 bg-slate-50 px-1.5 sm:px-2 py-0.5 rounded border border-slate-200 font-semibold text-slate-500">
+                <span class="text-[10px] sm:text-xs">글자:</span>
+                <button onclick="quickAdjustFontSize(-1)" class="px-1 hover:text-indigo-600 font-bold text-xs" title="글자 작게">A-</button>
+                <button onclick="quickAdjustFontSize(1)" class="px-1 hover:text-indigo-600 font-bold text-xs sm:text-sm" title="글자 크게">A+</button>
+              </div>
+
+              <div class="flex items-center gap-1 bg-slate-50 px-1.5 sm:px-2 py-0.5 rounded border border-slate-200 font-semibold text-slate-500">
+                <i data-lucide="align-justify" class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-indigo-500"></i>
+                <span class="text-[10px] sm:text-xs">줄간격:</span>
+                <select id="select-line-height" onchange="changeLineHeight(this.value)" class="text-[10px] sm:text-xs font-bold bg-white border border-slate-200 rounded px-1 py-0.5 text-slate-700 outline-none focus:ring-1 focus:ring-indigo-500 cursor-pointer">
+                  <option value="1.4">좁게</option>
+                  <option value="1.75" selected>보통</option>
+                  <option value="2.1">넓게</option>
+                  <option value="2.5">아주넓게</option>
+                </select>
+              </div>
+
+              <span id="score-counter" class="text-indigo-600 font-bold font-mono text-[11px] sm:text-xs">진행: 0 / 0</span>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200/90 rounded-xl p-2 sm:p-2.5 my-2 sm:my-3 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2.5 text-xs">
+            <div class="flex items-center gap-1">
+              <span class="font-bold text-slate-500 flex items-center gap-1 text-[10px] sm:text-[11px]">
+                <i data-lucide="sparkles" class="w-3 h-3 text-indigo-500"></i> 방식:
+              </span>
+              <div class="inline-flex rounded-lg bg-slate-200/80 p-0.5 text-[11px] sm:text-xs font-semibold">
+                <button id="type-mode-typing" onclick="setStudyMethod('typing')" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md transition-all text-slate-600 hover:text-slate-900 flex items-center gap-0.5 sm:gap-1">
+                  <i data-lucide="keyboard" class="w-3 h-3"></i> 타자
+                </button>
+                <button id="type-mode-flash" onclick="setStudyMethod('flash')" class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md transition-all bg-white shadow-xs text-indigo-700 font-bold flex items-center gap-0.5 sm:gap-1">
+                  <i data-lucide="eye" class="w-3 h-3"></i> 카드
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1">
+              <span class="font-bold text-slate-500 flex items-center gap-1 text-[10px] sm:text-[11px]">
+                <i data-lucide="gauge" class="w-3 h-3 text-amber-500"></i> 빈칸:
+              </span>
+              <select id="select-difficulty" onchange="changeDifficulty(this.value)" class="text-[11px] sm:text-xs font-bold bg-white border border-slate-300 rounded-lg px-1.5 sm:px-2 py-0.5 text-slate-700 outline-none focus:ring-1 focus:ring-indigo-500">
+                <option value="1">1단계 (20%)</option>
+                <option value="2" selected>2단계 (35%)</option>
+                <option value="3">3단계 (50%)</option>
+                <option value="4">4단계 (70%)</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-1">
+              <span class="font-bold text-slate-500 flex items-center gap-1 text-[10px] sm:text-[11px]">
+                <i data-lucide="lightbulb" class="w-3 h-3 text-yellow-500"></i> 힌트:
+              </span>
+              <div class="inline-flex rounded-lg bg-slate-200/80 p-0.5 text-[10px] sm:text-xs font-semibold">
+                <button id="hint-none" onclick="setHintMode('none')" class="px-1.5 sm:px-2 py-0.5 rounded-md transition-all text-slate-600 hover:text-slate-900">숨김</button>
+                <button id="hint-chosung" onclick="setHintMode('chosung')" class="px-1.5 sm:px-2 py-0.5 rounded-md transition-all bg-white shadow-xs text-indigo-700 font-bold">첫글자</button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1">
+              <span class="font-bold text-slate-500 text-[10px] sm:text-[11px]">순서:</span>
+              <button id="btn-order-seq" onclick="setPlayOrder('seq')" class="px-1.5 sm:px-2 py-0.5 rounded-lg text-[10px] sm:text-xs font-semibold bg-white border border-indigo-500 text-indigo-700 shadow-xs">순차</button>
+              <button id="btn-order-rand" onclick="setPlayOrder('rand')" class="px-1.5 sm:px-2 py-0.5 rounded-lg text-[10px] sm:text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-100">랜덤</button>
+            </div>
+
+            <div class="flex items-center gap-1 ml-auto">
+              <button id="btn-toggle-canvas" onclick="toggleDrawingPad()" class="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-bold bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 flex items-center gap-1 transition-all shadow-xs">
+                <i data-lucide="pen-tool" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i>
+                <span id="label-toggle-canvas">손글씨</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Vertical Sequence Quiz Section -->
+          <div id="unified-quiz-wrapper" class="flex flex-col gap-2.5 sm:gap-4 py-1 sm:py-2 flex-1">
+            <div class="rounded-xl sm:rounded-2xl border border-indigo-200/80 bg-gradient-to-b from-indigo-50/40 to-white p-3 sm:p-5 shadow-xs relative">
+              <div class="flex items-center justify-between mb-1.5 sm:mb-2">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-extrabold bg-indigo-600 text-white shadow-xs">
+                  <i data-lucide="globe" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i> 1. 영문 본문 (English)
+                </span>
+                <span class="text-[10px] sm:text-[11px] text-indigo-600 font-bold bg-indigo-100 px-1.5 py-0.5 rounded">영문 암기</span>
+              </div>
+              <div id="quiz-container-english" class="quiz-text-body leading-relaxed text-sm sm:text-lg text-slate-800 break-words font-serif min-h-[60px]"></div>
+            </div>
+
+            <div class="rounded-xl sm:rounded-2xl border border-amber-200/80 bg-gradient-to-b from-amber-50/30 to-white p-3 sm:p-5 shadow-xs relative">
+              <div class="flex items-center justify-between mb-1.5 sm:mb-2">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-extrabold bg-amber-600 text-white shadow-xs">
+                  <i data-lucide="mic" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i> 2. 한글 독음 (발음 훈련)
+                </span>
+                <span class="text-[10px] sm:text-[11px] text-amber-700 font-bold bg-amber-100 px-1.5 py-0.5 rounded">소리내어 읽기</span>
+              </div>
+              <div id="quiz-container-pron" class="quiz-text-body leading-relaxed text-sm sm:text-lg text-slate-800 break-words font-sans min-h-[50px]"></div>
+            </div>
+          </div>
+
+          <!-- Stylus Tablet Note Pad (구문 오류 수정 완료) -->
+          <div id="tablet-pen-container" class="hidden mb-2 sm:mb-4 p-2 sm:p-3 bg-white rounded-xl border border-indigo-200 shadow-sm flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700 flex items-center gap-1">
+                <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i> 손글씨 암기 연습장
+              </span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <div class="flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-lg">
+                  <button onclick="setPenColor('#0f172a')" class="w-4 h-4 rounded-full bg-slate-900 border border-white ring-1 ring-slate-400"></button>
+                  <button onclick="setPenColor('#2563eb')" class="w-4 h-4 rounded-full bg-blue-600 border border-white ring-1 ring-blue-300"></button>
+                  <button onclick="setPenColor('#dc2626')" class="w-4 h-4 rounded-full bg-red-600 border border-white ring-1 ring-red-300"></button>
+                </div>
+                <button onclick="toggleEraser()" id="btn-eraser" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-[11px] font-semibold">지우개</button>
+                <button onclick="clearCanvasPad()" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded text-[11px] font-semibold">비우기</button>
+              </div>
+            </div>
+            <div id="canvas-wrapper" class="w-full h-44 rounded-lg border border-slate-200 overflow-hidden relative cursor-crosshair note-grid-ruled bg-white">
+              <canvas id="stylus-canvas" class="w-full h-full block" style="touch-action: none;"></canvas>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <div id="typing-actions" class="hidden flex items-center gap-2">
+                <button onclick="checkAllAnswers()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-xs transition active:scale-95 flex items-center gap-1">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i> 전체 채점
+                </button>
+                <button onclick="toggleRevealAnswers()" id="btn-reveal-all" class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-semibold transition active:scale-95 flex items-center gap-1">
+                  <i data-lucide="eye" class="w-4 h-4"></i> 정답 확인
+                </button>
+                <button onclick="resetCurrentQuiz()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-xs font-medium transition active:scale-95 flex items-center gap-1">
+                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> 다시풀기
+                </button>
+              </div>
+              <div id="flash-actions" class="flex items-center gap-2">
+                <button onclick="revealAllFlashcards()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-xs transition active:scale-95 flex items-center gap-1">
+                  <i data-lucide="unlock" class="w-4 h-4"></i> 전체 열기
+                </button>
+                <button onclick="hideAllFlashcards()" class="px-3.5 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-semibold transition active:scale-95 flex items-center gap-1">
+                  <i data-lucide="lock" class="w-4 h-4"></i> 전체 가리기
+                </button>
+              </div>
+            </div>
+            <div id="result-feedback" class="text-xs font-semibold text-slate-600"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- 팝업 모달 -->
+  <div id="image-zoom-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden flex flex-col items-center justify-center p-3 sm:p-6 select-none" onclick="handleModalBackdropClick(event)">
+    <div class="w-full max-w-5xl flex items-center justify-between text-white pb-3 px-2">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+        <h3 id="modal-image-title" class="text-sm sm:text-base font-bold">요한복음 성화 크게보기</h3>
+        <span id="modal-zoom-percent" class="text-xs font-mono bg-white/20 px-2.5 py-0.5 rounded-full font-bold">100%</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="zoomModalImage(0.2)" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white transition" title="확대 (+)">
+          <i data-lucide="zoom-in" class="w-5 h-5"></i>
+        </button>
+        <button onclick="zoomModalImage(-0.2)" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white transition" title="축소 (-)">
+          <i data-lucide="zoom-out" class="w-5 h-5"></i>
+        </button>
+        <button onclick="resetModalImageZoom()" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white text-xs font-bold transition flex items-center gap-1" title="기본 크기">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>기본 크기</span>
+        </button>
+        <button onclick="closeImagePopupModal()" class="p-2 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white transition ml-2" title="닫기 (ESC)">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="modal-zoom-viewport" 
+         class="w-full max-w-5xl flex-1 bg-black/50 rounded-2xl border border-white/10 overflow-hidden flex items-center justify-center relative cursor-grab active:cursor-grabbing" 
+         onwheel="handleModalWheel(event)"
+         style="touch-action: none;">
+      <div id="modal-image-stage" class="w-full h-full flex items-center justify-center p-4 pointer-events-none">
+        <img id="modal-target-image" src="" alt="성화 팝업" class="max-w-full max-h-[75vh] object-contain transition-transform duration-75 ease-out select-none pointer-events-none will-change-transform">
+      </div>
+    </div>
+
+    <p class="text-[11px] text-slate-300 pt-2 text-center">
+      마우스 휠 스크롤 또는 버튼으로 확대/축소하고, 드래그하여 원하는 위치로 자유롭게 이동할 수 있습니다. (닫기: ESC)
+    </p>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // -------------------------------------------------------------
+    // [파일 경로 설정] GitHub Pages 에 저장된 음원 · 그림 · 엑셀을 직접 사용
+    // -------------------------------------------------------------
+    const BASE_URL = "https://sfollower.github.io/john/";
+    const EXCEL_CANDIDATES = ["john.xlsx", "data.xlsx", "john_2.xlsx", "john2.xlsx", "john_3.xlsx"];
+    const mediaUrl = (name) => BASE_URL + name.split('/').map(encodeURIComponent).join('/');
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    const SPECIAL_VERSE_NAMES = {
+      26: "전체",
+      27: "1절",
+      28: "2절",
+      29: "3절",
+      30: "4절"
+    };
+
+    const HYMN_MEDIA_MAP = {
+      26: { image: "c00.jpg", audio: "c00.mp3" },
+      27: { image: "c01.jpg", audio: "c01.mp3" },
+      28: { image: "c02.jpg", audio: "c02.mp3" },
+      29: { image: "c03.jpg", audio: "c03.mp3" },
+      30: { image: "c04.jpg", audio: "c04.mp3" }
+    };
+
+    const exactBibleSeed = [
+      { seq: "001", verse: "1절", img: "s01.jpg", a1: "b01.mp3", a2: "j01.mp3", en: "On the third day / there was a wedding / at Cana in Galilee, / and the mother of Jesus was there. /", kr: "안 더 떠얼드 데이 데얼 워즈 어 웨링 엣 캐이나 인 갤릴리 앤 더 머덜 어브 지져스 워즈 데얼" },
+      { seq: "002", verse: "2절", img: "s02.jpg", a1: "b02.mp3", a2: "j02.mp3", en: "Jesus also was invited to the wedding / with his disciples. /", kr: "지져스 어얼쏘 워즈 인바이리드 투 더 웨링 윗 히즈 디싸이쁠스" },
+      { seq: "003", verse: "3절", img: "s03.jpg", a1: "b03.mp3", a2: "j03.mp3", en: "When the wine ran out, / the mother of Jesus said to him, / “They have no wine.” /", kr: "웬 더 와인 뤤~ 아웃 더 머덜 어브 지져스 샏 투 힘 데이 해브 노 와인" },
+      { seq: "004", verse: "4절", img: "s04.jpg", a1: "b04.mp3", a2: "j04.mp3", en: "And Jesus said to her, / “Woman, / what does this have to do with me? / My hour has not yet come.” /", kr: "앤 지저스 샏 투 헐 워먼, 웟 더즈 디쓰 해브 투 두 위쓰 미 마이 아우얼 해즈 낫 옛 컴" },
+      { seq: "005", verse: "5절", img: "s05.jpg", a1: "b05.mp3", a2: "j05.mp3", en: "His mother said to the servants, / “Do whatever he tells you.” /", kr: "히즈 머덜 샏 투 더 썰밴츠 두 워래벌 히 텔즈 유" },
+      { seq: "006", verse: "6절", img: "s06.jpg", a1: "b06.mp3", a2: "j06.mp3", en: "Now / there were six stone water jars there / for the Jewish rites of purification, / each holding / twenty or thirty gallons. /", kr: "나우 데얼 월 씩스 스토온 워럴 자알스 데얼 폴 더 주위쉬 롸잇츠 어브 퓨리피캐이션, 이취 호올딩 투웨니 오얼 떨얼티 갤런스" },
+      { seq: "007", verse: "7절", img: "s07.jpg", a1: "b07.mp3", a2: "j07.mp3", en: "Jesus said to the servants, / “Fill the jars with water.” / And they filled them up / to the brim./", kr: "지져스 샏 투 더 썰밴츠, 필 더 자알스 위쓰 워럴 앤 데이 필 뎀 업 투 더 브륌" },
+      { seq: "008", verse: "8절", img: "s08.jpg", a1: "b08.mp3", a2: "j08.mp3", en: "And he said to them, / “Now draw some out / and take it to the master of the feast.” / So they took it. /", kr: "앤 히 샏 투 뎀 나우 쥬라 썸 아웃 앤 테익 잇 투 더 매스털 어브 더 피이스트. 쏘 데이 툭 잇." },
+      { seq: "009", verse: "9절", img: "s09.jpg", a1: "b09.mp3", a2: "j09.mp3", en: "When the master of the feast / tasted the water / now become wine, / and did not know where it came from / (though the servants who had drawn the water knew), / the master of the feast / called the bridegroom /", kr: "왠 더 매스털 어브 더 피이스트 태이스틷 더 워럴 나우 비커엄 와인, 앤 딛 낫 노우 웨얼 잇 캐임 프럼 도오 더 썰밴츠 후 해드 쥬라안 더 워럴 뉴우 더 매스털 어브 더 피이스트 커얼 더 브롸이드그루움" },
+      { seq: "010", verse: "10절", img: "s10.jpg", a1: "b10.mp3", a2: "j10.mp3", en: "and said to him, / “Everyone serves the good wine first, / and when people have drunk freely, / then the poor wine. / But you have kept the good wine / until now.” /", kr: "앤 샏 투 힘, 에브뤼원 썰브스 더 귿 와인 펄스트, 앤 웬 피이쁠 해브 쥬렁크 프릴리, 덴 더 포올 와인 벋 유 해브 켑 더 귿 와인 언틸 나우" },
+      { seq: "011", verse: "11절", img: "s11.jpg", a1: "b11.mp3", a2: "j11.mp3", en: "This, / the first of his signs, / Jesus did at Cana in Galilee, / and manifested his glory. / And his disciples / believed in him. /", kr: "디쓰, 더 펄스 터브 히즈 싸인스, 지져스 디 랫 캐이나 인 갤릴리, 앤 매니페스티드 히즈 글로뤼. 앤 히즈 디싸이쁠스 빌리이브 딘 힘." },
+      { seq: "012", verse: "12절", img: "s12.jpg", a1: "b12.mp3", a2: "j12.mp3", en: "After this he went down to Capernaum, / with his mother / and his brothers / and his disciples, / and they stayed there / for a few days. /", kr: "애프털 디스 히 웬ㅌ 다운 투 커펄~네~엄 윋 히즈 머덜 앤 히즈 브롸덜스 앤 히즈 디싸이쁠쓰 앤 데이 스테이드 데얼 폴 어 퓨~ 데이즈" },
+      { seq: "013", verse: "13절", img: "s13.jpg", a1: "b13.mp3", a2: "j13.mp3", en: "The Passover of the Jews / was at hand, / and Jesus went up / to Jerusalem. /", kr: "더 패스오버 어브 더 쥬즈 워즈 앳 핸드 앤 지저스 웬트 업 투 예루살렘" },
+      { seq: "014", verse: "14절", img: "s14.jpg", a1: "b14.mp3", a2: "j14.mp3", en: "In the temple / he found those who were selling oxen / and sheep / and pigeons, / and the money-changers sitting there. /", kr: "인 더 템플 히 파운드 도우즈 후 워 셀링 옥슨 앤 쉽 앤 피죤스 앤 더 머니 체인저스 시팅 데얼" },
+      { seq: "015", verse: "15절", img: "s15.jpg", a1: "b15.mp3", a2: "j15.mp3", en: "And making a whip of cords, / he drove them all / out of the temple, / with the sheep and oxen. / And he poured out the coins of the money-changers / and overturned their tables. /", kr: "앤 메이킹 어 윕 어브 코드스 히 드로브 뎀 올 아웃 어브 더 템플 위드 더 쉽 앤 옥슨 앤 히 포어드 아웃 더 코인스 어브 더 머니 체인저스 앤 오버턴드 데어 테이블스" },
+      { seq: "016", verse: "16절", img: "s16.jpg", a1: "b16.mp3", a2: "j16.mp3", en: "And he told those who sold the pigeons, / “Take these things away; / do not make my Father’s house / a house of trade.” /", kr: "앤 히 톨드 도우즈 후 솔드 더 피죤스 테이크 디즈 띵스 어웨이 두 낫 메이크 마이 파더스 하우스 어 하우스 어브 트레이드" },
+      { seq: "017", verse: "17절", img: "s17.jpg", a1: "b17.mp3", a2: "j17.mp3", en: "His disciples remembered that it was written, / “Zeal for your house / will consume me.”/", kr: "히즈 디사이플스 리멤버드 댓 잇 워즈 리튼 질 포어 유어 하우스 윌 컨슘 미" },
+      { seq: "018", verse: "18절", img: "s18.jpg", a1: "b18.mp3", a2: "j18.mp3", en: "So the Jews said to him, / “What sign do you show us for doing these things?” /", kr: "쏘 더 쥬즈 세드 투 힘 왓 사인 두 유 쇼 어스 포어 두잉 디즈 띵스" },
+      { seq: "019", verse: "19절", img: "s19.jpg", a1: "b19.mp3", a2: "j19.mp3", en: "Jesus answered them, / “Destroy this temple, / and in three days / I will raise it up.” /", kr: "지저스 앤서드 뎀 디스트로이 디스 템플 앤 인 쓰리 데이즈 아이 윌 레이즈 잇 업" },
+      { seq: "020", verse: "20절", img: "s20.jpg", a1: "b20.mp3", a2: "j20.mp3", en: "The Jews then said, / “It has taken forty-six years to build this temple, / and will you raise it up in three days?” /", kr: "더 쥬즈 덴 세드 잇 해즈 테이큰 포티 식스 이어즈 투 빌드 디스 템플 앤 윌 유 레이즈 잇 업 인 쓰리 데이즈" },
+      { seq: "021", verse: "21절", img: "s21.jpg", a1: "b21.mp3", a2: "j21.mp3", en: "But he was speaking about the temple of his body. /", kr: "벗 히 워즈 스피킹 어바웃 더 템플 어브 히즈 바디" },
+      { seq: "022", verse: "22절", img: "s22.jpg", a1: "b22.mp3", a2: "j22.mp3", en: "When therefore he was raised from the dead, / his disciples remembered that he had said this, / and they believed the Scripture / and the word that Jesus had spoken. /", kr: "웬 데어포어 히 워즈 레이즈드 프럼 더 데드 히즈 디사이플스 리멤버드 댓 히 해드 세드 디스 앤 데이 빌리브드 더 스크립쳐 앤 더 워드 댓 지저스 해드 스포큰" },
+      { seq: "023", verse: "23절", img: "s23.jpg", a1: "b23.mp3", a2: "j23.mp3", en: "Now when he was in Jerusalem / at the Passover Feast, / many believed in his name / when they saw the signs that he was doing. /", kr: "나우 웬 히 워즈 인 예루살렘 앳 더 패스오버 피스트 매니 빌리브드 인 히즈 네임 웬 데이 쏘 더 사인스 댓 히 워즈 두잉" },
+      { seq: "024", verse: "24절", img: "s24.jpg", a1: "b24.mp3", a2: "j24.mp3", en: "But Jesus on his part / did not entrust himself to them, / because he knew all people /", kr: "벗 지저스 온 히즈 파트 디드 낫 엔트러스트 힘셀프 투 뎀 비코즈 히 뉴 올 피플" },
+      { seq: "025", verse: "25절", img: "s25.jpg", a1: "b25.mp3", a2: "j25.mp3", en: "and needed no one to bear witness about man, / for he himself knew / what was in man.”/", kr: "앤 니디드 노 원 투 베어 위트니스 어바웃 맨 포어 히 힘셀프 뉴 왓 워즈 인 맨" },
+      { seq: "026", verse: "찬송전체", img: "c00.jpg", a1: "c00.mp3", a2: "c00.mp3", en: "How Great Thou Art (Full Hymn)\n\nOh Lord, my God, when I in awesome wonder...", kr: "주 하나님 지으신 모든 세계 (찬송가 전체 듣기 및 암송)" },
+      { seq: "027", verse: "찬송1절", img: "c01.jpg", a1: "c01.mp3", a2: "c01.mp3", en: "Oh Lord, my God, when I in awesome wonder\nConsider all the worlds Thy Hands have made\nI see the stars, I hear the rolling thunder\nThy power throughout the universe displayed\n\nThen sings my soul, My Savior God, to Thee\nHow great Thou art, how great Thou art\nThen sings my soul, My Savior God, to Thee\nHow great Thou art, how great Thou art", kr: "오~ 로올ㄷ 마이 갓 웬 아이 인 어 썸 원~ 덜~ 컨 씨 럴 얼~ 더 월~즈 다이 핸즈햅 메이드 아이 씨 더 스탈~ㅈ 아이 히얼 더 롤링 썬~ 덜~ 다이 파월 쓰루아~웃 더 유니벌스 디스플레이~ㄷ 덴 씽즈 마이 쏘~올 마이 쎄이비얼 갓 투 디~ 하우 그뤠잇 다우 아알~ㅌ 하우 그뤠잇 다우 알~ㅌ 덴 씽즈 마이 쏘~올 마이 쎄이비얼 갓 투 디~ 하우 그뤠잇 다우 아알~ㅌ 하우 그뤠잇 다우 알~ㅌ" },
+      { seq: "028", verse: "찬송2절", img: "c02.jpg", a1: "c02.mp3", a2: "c02.mp3", en: "When through the woods, and forest glades I wander\nAnd hear the birds sing sweetly in the trees\nWhen I look down, from lofty mountain grandeur\nAnd see the brook, and feel the gentle breeze\n\nThen sings my soul, my Saviour God, to Thee\nHow great Thou art, how great Thou art\nThen sings my soul, My Saviour God, to Thee\nHow great Thou art, how great Thou art!", kr: "웬 쓰루 더 우~즈 앤 포레슽 글레이자이 완~덜~ 앤 히얼 더 벌~즈 씽 스윗리 인 더 츄리~즈 웬 아이 룩 다~운 프럼 로f티 마운튼 그랜~져얼 앤 히얼 더 브룩~ 앤 f이일 더 젠~틀 브뤼~즈 덴 씽즈 마이 쏘~올 마이 쎄이비얼 갓 투 디~ 하우 그뤠잇 다우 아알~ㅌ 하우 그뤠잇 다우 알~ㅌ 덴 씽즈 마이 쏘~올 마이 쎄이비얼 갓 투 디~ 하우 그뤠잇 다우 아알~ㅌ 하우 그뤠잇 다우 알~ㅌ" },
+      { seq: "029", verse: "찬송3절", img: "c03.jpg", a1: "c03.mp3", a2: "c03.mp3", en: "And when I think that God, His Son not sparing\nSent Him to die, I scarce can take it in\nThat on the Cross, my burden gladly bearing\nHe bled and died to take away my sin\n\nThen sings my soul, My Savior God, to Thee\nHow great Thou art, how great Thou art\nThen sings my soul, My Savior God, to Thee\nHow great Thou art, how great Thou art", kr: "앤 웬 아이 띵~ㅋ 댓 갓 히즈 썬 낫 스페어~링 센 팀 투 다~이 아이 스케얼스 캔 테잌 낀~린 댓 안 더 크롸스 마이 벌른 글랟리 베어~륑 히 블레랜 다이ㄷ 투 테잌 커웨이 마이 씬 덴 씽즈 마이 쏘~올 마이 쎄이비얼 갓 투 디~ 하우 그뤠잇 다우 아알~ㅌ 하우 그뤠잇 다우 알~ㅌ 덴 씽즈 마이 쏘~올 마이 쎄이비얼 갓 투 디~ 하우 그뤠잇 다우 아알~ㅌ 하우 그뤠잇 다우 알~ㅌ" },
+      { seq: "030", verse: "찬송4절", img: "c04.jpg", a1: "c04.mp3", a2: "c04.mp3", en: "When Christ shall come with shout of acclamation\nAnd take me home, what joy shall fill my heart\nThen I shall bow with humble adoration\nAnd then proclaim, \"My God, how great Thou art\"\n\nThen sings my soul, My Savior God, to Thee\nHow great Thou art, how great Thou art\nThen sings my soul, My Savior God, to Thee\nHow great Thou art, how great Thou art", kr: "웬 크라이슬 쉘 컴 윗 샤우럽v 액클러 메이션 앤 테잌 미 호옴 윗 죠이 쉘 f필 마이 할~ㅌ 덴 아이 쉘 바우 인 험블 애도 뤠이션 앤 데얼 프로클레임 마이 갓 하우 그뤠잇 다우 알~ㅌ 덴 씽즈 마이 쏘~올 마이 쎄이비얼 갓 투 디~ 하우 그뤠잇 다우 아알~ㅌ 하우 그뤠잇 다우 알~ㅌ 덴 씽즈 마이 쏘~올 마이 쎄이비얼 갓 투 디~ 하우 그뤠잇 다우 아알~ㅌ 하우 그뤠잇 다우 알~ㅌ" }
+    ];
+
+    const defaultBibleData = exactBibleSeed.map(d => ({
+      "순번": d.seq,
+      "구절": d.verse,
+      "그림": d.img,
+      "낭독": d.a1,
+      "낭독2": d.a2,
+      "영문": d.en,
+      "독음": d.kr,
+      "해석": ""
+    }));
+
+    const preloaded = new Set(); // 미리 받아둔 파일명
+
+    let quizList = [...defaultBibleData];
+    let currentIndex = 0; // 기본 시작 구절: 1절(인덱스 0)
+    let quizOrder = 'seq';
+    let orderIndices = Array.from({ length: quizList.length }, (_, i) => i);
+    let studyMethod = 'flash';
+    let difficultyLevel = 2;
+    let hintMode = 'chosung';
+    let currentBlanks = [];
+    let isRevealed = false;
+    let activeAudioChannel = '낭독';
+    let baseFontSize = 16;
+    let baseLineHeight = 1.75;
+
+    let playScopeMode = 'range'; // 기본 재생 모드: 구간재생
+    let selectedVerseIndices = new Set([15, 16, 17]); // 선택재생 기본 설정: 16, 17, 18절 (0-based)
+    let rangeEndpoints = [0, 14]; // 구간재생 기본 설정: 1절(0) ~ 15절(14)
+    let currentSetCycleCount = 0;
+
+    function checkIsMobileDevice() {
+      const ua = navigator.userAgent || navigator.vendor || window.opera;
+      return (/android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(ua)) && (window.innerWidth < 768);
+    }
+
+    let isVersePickerCollapsed = checkIsMobileDevice();
+    let playbackRate = 0.8;
+    let isAutoPlay = true;
+    let isExplicitlyPaused = false;
+    let targetRepeatCount = 5;
+    let currentPlayedCount = 0;
+    let isAudioUnlocked = false;
+    let isInitialSyncDone = false;
+    let audioLoadRequestId = 0; // Audio Race Condition 가드
+
+    let inlineZoomScale = 1.0;
+    let inlinePanX = 0;
+    let inlinePanY = 0;
+    let modalZoomScale = 1.0;
+    let modalPanX = 0;
+    let modalPanY = 0;
+
+    let isDrawingPadOpen = false;
+    let isDrawing = false;
+    let penColor = '#0f172a';
+    let penWidth = 3;
+    let isEraser = false;
+    let canvasInitialized = false;
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const bg = type === 'success' ? 'bg-emerald-600' : (type === 'error' ? 'bg-rose-600' : 'bg-slate-800');
+      toast.className = `${bg} text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 transform transition-all duration-300 opacity-0 translate-y-2 pointer-events-auto`;
+      toast.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : 'info'}" class="w-4 h-4"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      if (window.lucide) lucide.createIcons({ root: toast });
+
+      requestAnimationFrame(() => toast.classList.remove('opacity-0', 'translate-y-2'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 350);
+      }, 3000);
+    }
+
+    function setSyncProgress(percent, message) {
+      const bar = document.getElementById('drive-progress-bar');
+      const label = document.getElementById('progress-percent-label');
+      const text = document.getElementById('progress-status-text');
+      const wrapper = document.getElementById('drive-progress-wrapper');
+      if (!bar) return;
+
+      const p = Math.max(0, Math.min(100, Math.round(percent)));
+      bar.style.width = `${p}%`;
+      if (label) label.textContent = `${p}%`;
+      if (text && message) text.textContent = message;
+
+      if (p >= 100) {
+        setTimeout(() => {
+          if (wrapper) {
+            wrapper.style.opacity = '0';
+            wrapper.style.maxHeight = '0px';
+            wrapper.style.padding = '0px';
+            wrapper.style.margin = '0px';
+            wrapper.style.overflow = 'hidden';
+          }
+        }, 1200);
+      }
+    }
+
+    async function fetchWithRetry(url, options = {}, retries = 3, backoff = 800) {
+      for (let i = 0; i <= retries; i++) {
+        try {
+          const res = await fetch(url, options);
+          if (res.status === 429 || res.status >= 500) {
+            if (i === retries) return res;
+            await new Promise(r => setTimeout(r, backoff * Math.pow(1.8, i) + Math.random() * 200));
+            continue;
+          }
+          return res;
+        } catch (err) {
+          if (i === retries) throw err;
+          await new Promise(r => setTimeout(r, backoff * Math.pow(1.8, i) + Math.random() * 200));
+        }
+      }
+    }
+
+    function buildQuizListFromRows(rows) {
+      return rows.map((r, i) => {
+        const num = i + 1;
+        const pad3 = String(num).padStart(3, '0');
+        const isHymn = (num >= 26 && num <= 30);
+        const defaultName = SPECIAL_VERSE_NAMES[num] || `${num}절`;
+        let verseLabel = (r['구절'] ? String(r['구절']).trim() : defaultName);
+        if (SPECIAL_VERSE_NAMES[num]) verseLabel = SPECIAL_VERSE_NAMES[num];
+
+        const fallbackImg = isHymn ? HYMN_MEDIA_MAP[num].image : `s${String(num).padStart(2, '0')}.jpg`;
+        const fallbackAudio = isHymn ? HYMN_MEDIA_MAP[num].audio : `b${String(num).padStart(2, '0')}.mp3`;
+        const fallbackAudio2 = isHymn ? HYMN_MEDIA_MAP[num].audio : `j${String(num).padStart(2, '0')}.mp3`;
+
+        return {
+          ...r,
+          "순번": r['순번'] !== undefined ? String(r['순번']).trim() : pad3,
+          "구절": verseLabel,
+          "그림": r['그림'] ? String(r['그림']).trim() : fallbackImg,
+          "낭독": r['낭독'] ? String(r['낭독']).trim().replace(',', '.') : fallbackAudio,
+          "낭독2": r['낭독2'] ? String(r['낭독2']).trim().replace(',', '.') : (isHymn ? fallbackAudio : fallbackAudio2),
+          "영문": r['영문'] ? String(r['영문']).trim() : '',
+          "독음": r['독음'] ? String(r['독음']).trim() : '',
+          "해석": r['해석'] ? String(r['해석']).trim() : ''
+        };
+      });
+    }
+
+    // BASE_URL 에서 엑셀을 찾아 읽는다 (없으면 null → 내장 데이터 사용)
+    async function loadExcelFromBase() {
+      for (const name of EXCEL_CANDIDATES) {
+        try {
+          const res = await fetchWithRetry(mediaUrl(name), { cache: 'no-cache' }, 1);
+          if (!res.ok) continue;
+          const wb = XLSX.read(new Uint8Array(await res.arrayBuffer()), { type: 'array' });
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+          if (rows && rows.length > 0) return { name, rows };
+        } catch (err) {
+          console.warn(`[${name}] 읽기 실패:`, err.message);
+        }
+      }
+      return null;
+    }
+
+    async function syncFromRemote() {
+      const syncLed = document.getElementById('drive-sync-led');
+      const syncLabel = document.getElementById('drive-sync-label');
+
+      setSyncProgress(30, "파일 경로 연결 중...");
+      if (syncLed) syncLed.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+      if (syncLabel) syncLabel.textContent = "연결 중...";
+
+      let found = null;
+      try {
+        found = await loadExcelFromBase();
+      } catch (err) {
+        console.warn("엑셀 동기화 실패:", err.message);
+      }
+
+      if (found) {
+        quizList = buildQuizListFromRows(found.rows);
+        setSyncProgress(100, `동기화 완료 (${found.name})`);
+        if (syncLed) syncLed.className = "w-2 h-2 rounded-full bg-emerald-500";
+        if (syncLabel) syncLabel.textContent = `연동 완료 (${found.name})`;
+        showToast(`${found.name} 데이터를 불러왔습니다.`, "success");
+      } else {
+        setSyncProgress(100, "내장 데이터로 시작합니다.");
+        if (syncLed) syncLed.className = "w-2 h-2 rounded-full bg-indigo-500";
+        if (syncLabel) syncLabel.textContent = "내장 데이터";
+      }
+
+      rebuildOrderIndices();
+      isInitialSyncDone = true;
+      renderVersePickerBar();
+      renderQuiz();
+      triggerInitialAutoPlay();
+    }
+
+    // 현재 항목의 음원/그림 파일명 결정 (로드·프리페치 공용)
+    function resolveAudioName(item, itemNum) {
+      const isHymn = (itemNum >= 26 && itemNum <= 30);
+      let name = (item[activeAudioChannel] || item['낭독'] || '').trim().replace(',', '.');
+      if (isHymn && (!name || name.startsWith('b') || name.startsWith('j'))) {
+        name = HYMN_MEDIA_MAP[itemNum].audio;
+      }
+      if (!name) {
+        const pad2 = String(itemNum).padStart(2, '0');
+        name = isHymn ? HYMN_MEDIA_MAP[itemNum].audio : (activeAudioChannel === '낭독' ? `b${pad2}.mp3` : `j${pad2}.mp3`);
+      }
+      return name;
+    }
+
+    function resolveImageName(item, itemNum) {
+      const isHymn = (itemNum >= 26 && itemNum <= 30);
+      let name = (item['그림'] || '').trim();
+      if (isHymn && (!name || name.startsWith('s'))) name = HYMN_MEDIA_MAP[itemNum].image;
+      if (!name) {
+        name = isHymn ? HYMN_MEDIA_MAP[itemNum].image : `s${String(itemNum).padStart(2, '0')}.jpg`;
+      }
+      return name;
+    }
+
+    // quizIdx: quizList 안의 실제 인덱스. 다음 구절 파일을 미리 받아 브라우저 캐시에 저장
+    function prefetchNextVerseMedia(quizIdx) {
+      const item = quizList[quizIdx];
+      if (!item) return;
+
+      setTimeout(() => {
+        const itemNum = quizIdx + 1;
+        [resolveAudioName(item, itemNum), resolveImageName(item, itemNum)].forEach(name => {
+          if (!name || preloaded.has(name)) return;
+          preloaded.add(name);
+          fetch(mediaUrl(name)).catch(() => preloaded.delete(name));
+        });
+      }, 1200);
+    }
+
+    function toggleVersePickerCollapse() {
+      isVersePickerCollapsed = !isVersePickerCollapsed;
+      updateCollapseButtonUI();
+      renderVersePickerBar();
+    }
+
+    function updateCollapseButtonUI() {
+      const label = document.getElementById('label-toggle-verse-collapse');
+      const icon = document.getElementById('icon-toggle-verse-collapse');
+      if (!label || !icon) return;
+
+      label.textContent = isVersePickerCollapsed ? "펼치기" : "접기";
+      icon.setAttribute('data-lucide', isVersePickerCollapsed ? 'chevron-down' : 'chevron-up');
+      if (window.lucide) lucide.createIcons({ root: icon.parentElement });
+    }
+
+    function renderVersePickerBar() {
+      const bar = document.getElementById('verse-picker-bar');
+      if (!bar) return;
+
+      const totalItems = Math.max(30, quizList.length);
+      const frag = document.createDocumentFragment();
+
+      const makeCollapseToggleBtn = () => {
+        const toggleBtn = document.createElement('button');
+        toggleBtn.id = "btn-toggle-verse-collapse";
+        toggleBtn.className = "ml-auto px-2 py-1 sm:py-0.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-extrabold flex items-center justify-center gap-1 transition-all shadow-2xs active:scale-95 shrink-0";
+        toggleBtn.title = isVersePickerCollapsed ? "구절 버튼 펼치기" : "구절 버튼 접기";
+        toggleBtn.onclick = () => toggleVersePickerCollapse();
+
+        const btnLabel = document.createElement('span');
+        btnLabel.id = "label-toggle-verse-collapse";
+        btnLabel.className = "hidden sm:inline";
+        btnLabel.textContent = isVersePickerCollapsed ? "펼치기" : "접기";
+
+        const btnIcon = document.createElement('i');
+        btnIcon.id = "icon-toggle-verse-collapse";
+        btnIcon.setAttribute('data-lucide', isVersePickerCollapsed ? 'chevron-down' : 'chevron-up');
+        btnIcon.className = "w-3.5 h-3.5 text-indigo-600 transition-transform";
+
+        toggleBtn.appendChild(btnLabel);
+        toggleBtn.appendChild(btnIcon);
+        return toggleBtn;
+      };
+
+      if (isVersePickerCollapsed) {
+        const collapsedBox = document.createElement('div');
+        collapsedBox.className = "flex flex-wrap items-center gap-1.5 w-full py-0.5";
+
+        if (playScopeMode === 'all') {
+          const itemNum = currentIndex + 1;
+          const isHymnCurrent = (itemNum >= 26 && itemNum <= 30);
+
+          if (isHymnCurrent) {
+            const hymnTag = document.createElement('span');
+            hymnTag.className = "text-[11px] font-black text-amber-800 bg-amber-50 px-2 py-1 rounded-md shrink-0 border border-amber-200 flex items-center gap-1";
+            hymnTag.innerHTML = `<i data-lucide="music" class="w-3.5 h-3.5 text-amber-600"></i><span>찬송가 (40장):</span>`;
+            collapsedBox.appendChild(hymnTag);
+
+            for (let i = 25; i < totalItems; i++) {
+              const hNum = i + 1;
+              collapsedBox.appendChild(createVerseButton(i, hNum, SPECIAL_VERSE_NAMES[hNum] || `${hNum}번`, SPECIAL_VERSE_NAMES[hNum] || `${hNum}번`, true));
+            }
+          } else {
+            const tag = document.createElement('span');
+            tag.className = "text-[11px] font-black text-indigo-700 bg-indigo-50 px-2 py-1 rounded-md shrink-0 border border-indigo-200 flex items-center gap-1";
+            tag.innerHTML = `<i data-lucide="volume-2" class="w-3.5 h-3.5 text-indigo-600"></i><span>성경 구절:</span>`;
+            collapsedBox.appendChild(tag);
+
+            let startIdx = currentIndex - 2;
+            let endIdx = currentIndex + 2;
+
+            if (startIdx < 0) {
+              endIdx = Math.min(24, endIdx - startIdx);
+              startIdx = 0;
+            }
+            if (endIdx > 24) {
+              startIdx = Math.max(0, startIdx - (endIdx - 24));
+              endIdx = 24;
+            }
+
+            for (let i = startIdx; i <= endIdx; i++) {
+              const bNum = i + 1;
+              collapsedBox.appendChild(createVerseButton(i, bNum, `${bNum}절`, String(bNum), false));
+            }
+          }
+        } else if (playScopeMode === 'select') {
+          const tag = document.createElement('span');
+          tag.className = "text-[11px] font-black text-amber-900 bg-amber-50 px-2 py-1 rounded-md shrink-0 border border-amber-200 flex items-center gap-1";
+          tag.innerHTML = `<i data-lucide="check-square" class="w-3.5 h-3.5 text-amber-600"></i><span>선택된 구절 (${selectedVerseIndices.size}개):</span>`;
+          collapsedBox.appendChild(tag);
+
+          if (selectedVerseIndices.size === 0) {
+            const emptyNotice = document.createElement('span');
+            emptyNotice.className = "text-xs text-rose-500 font-bold ml-1";
+            emptyNotice.textContent = "선택된 구절이 없습니다. [펼치기]를 눌러 구절을 선택하세요.";
+            collapsedBox.appendChild(emptyNotice);
+          } else {
+            const sorted = Array.from(selectedVerseIndices).sort((a, b) => a - b);
+            sorted.forEach(idx => {
+              const itemNum = idx + 1;
+              const isHymn = (itemNum >= 26 && itemNum <= 30);
+              const specName = SPECIAL_VERSE_NAMES[itemNum] || `${itemNum}절`;
+              collapsedBox.appendChild(createVerseButton(idx, itemNum, specName, specName, isHymn));
+            });
+          }
+        } else if (playScopeMode === 'range') {
+          const tag = document.createElement('span');
+          tag.className = "text-[11px] font-black text-sky-900 bg-sky-50 px-2 py-1 rounded-md shrink-0 border border-sky-200 flex items-center gap-1";
+          tag.innerHTML = `<i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-sky-600"></i><span>구간재생 (${orderIndices.length}개):</span>`;
+          collapsedBox.appendChild(tag);
+
+          if (orderIndices.length === 0) {
+            const emptyNotice = document.createElement('span');
+            emptyNotice.className = "text-xs text-rose-500 font-bold ml-1";
+            emptyNotice.textContent = "시작과 끝 구절 2개를 선택하세요.";
+            collapsedBox.appendChild(emptyNotice);
+          } else {
+            // 접힌 상태에서는 구간의 처음과 마지막 구절만 표시
+            const first = Math.min(...rangeEndpoints);
+            const last = Math.max(...rangeEndpoints);
+            (first === last ? [first] : [first, last]).forEach((idx, k) => {
+              if (k === 1) {
+                const sep = document.createElement('span');
+                sep.className = "text-xs font-black text-sky-700 select-none";
+                sep.textContent = "~";
+                collapsedBox.appendChild(sep);
+              }
+              const itemNum = idx + 1;
+              const isHymn = (itemNum >= 26 && itemNum <= 30);
+              const specName = SPECIAL_VERSE_NAMES[itemNum] || `${itemNum}절`;
+              collapsedBox.appendChild(createVerseButton(idx, itemNum, specName, specName, isHymn));
+            });
+          }
+        }
+
+        collapsedBox.appendChild(makeCollapseToggleBtn());
+        frag.appendChild(collapsedBox);
+        bar.replaceChildren(frag);
+        if (window.lucide) lucide.createIcons({ root: bar });
+        return;
+      }
+
+      // 펼침 상태
+      const bibleContainer = document.createElement('div');
+      bibleContainer.className = "flex flex-wrap items-center gap-1.5 w-full pb-1 border-b border-slate-200/60";
+
+      const bibleLabel = document.createElement('span');
+      bibleLabel.className = "text-[11px] font-black text-indigo-700 bg-indigo-50 px-2 py-1 rounded-md shrink-0 border border-indigo-100";
+      bibleLabel.textContent = playScopeMode === 'select'
+        ? "성경 (바나나색 선택)"
+        : (playScopeMode === 'range' ? "성경 (하늘색 구간)" : "성경 (1~25절)");
+      bibleContainer.appendChild(bibleLabel);
+
+      for (let i = 0; i < 25; i++) {
+        const itemNum = i + 1;
+        bibleContainer.appendChild(createVerseButton(i, itemNum, `${itemNum}절`, String(itemNum), false));
+      }
+      bibleContainer.appendChild(makeCollapseToggleBtn());
+      frag.appendChild(bibleContainer);
+
+      const hymnContainer = document.createElement('div');
+      hymnContainer.className = "flex flex-wrap items-center gap-1.5 w-full pt-0.5";
+
+      const hymnLabel = document.createElement('span');
+      hymnLabel.className = "text-[11px] font-black text-amber-800 bg-amber-50 px-2 py-1 rounded-md shrink-0 border border-amber-200";
+      hymnLabel.textContent = playScopeMode === 'select'
+        ? "찬송 (라임색 선택)"
+        : (playScopeMode === 'range' ? "찬송 (하늘색 구간)" : "찬송가 40장");
+      hymnContainer.appendChild(hymnLabel);
+
+      for (let i = 25; i < totalItems; i++) {
+        const itemNum = i + 1;
+        const specName = SPECIAL_VERSE_NAMES[itemNum] || `${itemNum}번`;
+        hymnContainer.appendChild(createVerseButton(i, itemNum, specName, specName, true));
+      }
+      frag.appendChild(hymnContainer);
+
+      bar.replaceChildren(frag);
+      if (window.lucide) lucide.createIcons({ root: bar });
+    }
+
+    function createVerseButton(index, itemNum, title, label, isHymn) {
+      const btn = document.createElement('button');
+      const isActive = (currentIndex === index);
+      let classes = "h-8 sm:h-7 px-2.5 rounded-lg font-bold flex items-center justify-center transition-all select-none shadow-2xs ";
+
+      if (playScopeMode === 'range') {
+        let inRange = false;
+        let isEndpoint = rangeEndpoints.includes(index);
+        if (rangeEndpoints.length === 2) {
+          const minIdx = Math.min(rangeEndpoints[0], rangeEndpoints[1]);
+          const maxIdx = Math.max(rangeEndpoints[0], rangeEndpoints[1]);
+          inRange = (index >= minIdx && index <= maxIdx);
+        } else if (rangeEndpoints.length === 1 && rangeEndpoints[0] === index) {
+          inRange = true;
+        }
+
+        if (inRange) {
+          classes += isEndpoint
+            ? "bg-sky-400 text-sky-950 font-black border border-sky-600 ring-2 ring-sky-400/80 shadow-md scale-105 "
+            : "bg-sky-200 text-sky-950 font-bold border border-sky-400 shadow-xs ";
+        } else {
+          classes += isHymn
+            ? "bg-slate-100 hover:bg-slate-200 text-slate-400 border border-slate-300 text-xs font-semibold "
+            : "bg-slate-200 hover:bg-slate-300 text-slate-600 border border-slate-300 text-xs font-semibold ";
+        }
+
+        if (isActive) classes += "ring-offset-1 ring-2 ring-indigo-600 ";
+        btn.className = classes;
+        btn.textContent = label;
+        btn.title = "클릭하여 시작/끝 구간 지정 (하늘색)";
+        btn.onclick = () => handleRangeVerseClick(index);
+        return btn;
+      }
+
+      if (playScopeMode === 'select') {
+        const isSelected = selectedVerseIndices.has(index);
+        if (isHymn) {
+          classes += isSelected
+            ? "bg-lime-400 text-lime-950 font-black border border-lime-500 ring-2 ring-lime-400/80 shadow-md scale-105 "
+            : "bg-slate-100 hover:bg-slate-200 text-slate-400 border border-slate-300 text-xs font-semibold ";
+        } else {
+          classes += isSelected
+            ? "bg-amber-300 text-amber-950 font-black border border-amber-400 ring-2 ring-amber-400/80 shadow-md scale-105 "
+            : "bg-slate-200 hover:bg-slate-300 text-slate-600 border border-slate-300 text-xs font-semibold ";
+        }
+
+        if (isActive) classes += "ring-offset-1 ring-2 ring-indigo-600 ";
+        btn.className = classes;
+        btn.textContent = label;
+        btn.title = isSelected ? `[선택해제] 클릭 시 제외` : `[선택하기] 클릭 시 추가`;
+        btn.onclick = () => toggleVerseSelection(index);
+        return btn;
+      }
+
+      if (isActive) {
+        classes += isHymn
+          ? "bg-amber-600 text-white font-black shadow-md scale-105 ring-2 ring-amber-300 "
+          : "bg-indigo-600 text-white font-black shadow-md scale-105 ring-2 ring-indigo-300 ";
+      } else {
+        classes += isHymn
+          ? "bg-amber-100/80 hover:bg-amber-200 text-amber-900 border border-amber-300 active:scale-95 text-xs font-black "
+          : "bg-white hover:bg-indigo-50 hover:text-indigo-700 text-slate-700 border border-slate-200 active:scale-95 text-xs sm:text-xs font-bold ";
+      }
+
+      btn.className = classes;
+      btn.textContent = label;
+      btn.title = `요한복음 2장 ${title}로 이동`;
+      btn.onclick = () => jumpToVerseIndex(index);
+      return btn;
+    }
+
+    function jumpToVerseIndex(newIdx) {
+      if (newIdx >= 0 && newIdx < quizList.length) {
+        const prevNum = currentIndex + 1;
+        const nextNum = newIdx + 1;
+        const prevIsHymn = (prevNum >= 26 && prevNum <= 30);
+        const nextIsHymn = (nextNum >= 26 && nextNum <= 30);
+
+        if (playScopeMode === 'all') {
+          if (!prevIsHymn && nextIsHymn) {
+            setPlaybackSpeed(1.0);
+            showToast("찬송가 모드: 배속이 1.0x으로 설정되었습니다.", "info");
+          } else if (prevIsHymn && !nextIsHymn) {
+            setPlaybackSpeed(0.8);
+            showToast("성경 암기 모드: 배속이 0.8x으로 설정되었습니다.", "info");
+          }
+        }
+
+        currentIndex = newIdx;
+        renderVersePickerBar();
+        renderQuiz();
+      }
+    }
+
+    function setPlayScopeMode(mode) {
+      if (playScopeMode === mode) return;
+      playScopeMode = mode;
+
+      isExplicitlyPaused = true;
+      const player = document.getElementById('main-audio-player');
+      if (player) player.pause();
+
+      currentSetCycleCount = 0;
+      currentPlayedCount = 0;
+      updateRepeatBadge();
+
+      const btnAll = document.getElementById('btn-mode-all');
+      const btnSelect = document.getElementById('btn-mode-select');
+      const btnRange = document.getElementById('btn-mode-range');
+
+      const activeBtnClass = "px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-indigo-600 text-white font-black shadow-xs transition-all flex items-center gap-1 text-xs sm:text-sm min-h-[34px] sm:min-h-[40px]";
+      const inactiveBtnClass = "px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg text-slate-600 hover:text-slate-900 font-bold transition-all flex items-center gap-1 text-xs sm:text-sm min-h-[34px] sm:min-h-[40px]";
+
+      btnAll.className = (mode === 'all') ? activeBtnClass : inactiveBtnClass;
+      btnSelect.className = (mode === 'select') ? activeBtnClass : inactiveBtnClass;
+      btnRange.className = (mode === 'range') ? activeBtnClass : inactiveBtnClass;
+
+      if (mode === 'all') {
+        currentIndex = 0; // 전체재생 전환 시 기본 시작: 1절
+        rebuildOrderIndices();
+        showToast("전체재생 모드 (1절부터 시작)로 전환되었습니다.", "info");
+      } else if (mode === 'select') {
+        if (selectedVerseIndices.size === 0) {
+          selectedVerseIndices = new Set([15, 16, 17]); // 선택재생 기본값: 16, 17, 18절
+        }
+        isVersePickerCollapsed = false;
+        updateCollapseButtonUI();
+        rebuildOrderIndices();
+        if (orderIndices.length > 0) currentIndex = orderIndices[0];
+        showToast("선택재생 모드 (기본 16, 17, 18절): 원하는 구절을 선택 후 [재생]을 누르세요.", "info");
+      } else if (mode === 'range') {
+        if (rangeEndpoints.length < 2) {
+          rangeEndpoints = [0, 14]; // 구간재생 기본값: 1절 ~ 15절
+        }
+        isVersePickerCollapsed = false;
+        updateCollapseButtonUI();
+        rebuildOrderIndices();
+        if (orderIndices.length > 0) currentIndex = orderIndices[0];
+        showToast("구간재생 모드 (기본 1절~15절): 구간을 조정하거나 [재생]을 누르세요.", "info");
+      }
+
+      if (orderIndices.length > 0 && !orderIndices.includes(currentIndex)) {
+        currentIndex = orderIndices[0];
+      }
+
+      renderVersePickerBar();
+      renderQuiz();
+
+      const statusText = document.getElementById('audio-status-text');
+      if (statusText) statusText.textContent = "정지됨 ([재생] 버튼을 누르세요)";
+    }
+
+    function handleRangeVerseClick(index) {
+      isExplicitlyPaused = true;
+      const player = document.getElementById('main-audio-player');
+      if (player) player.pause();
+
+      if (rangeEndpoints.length === 0) {
+        rangeEndpoints = [index];
+        currentIndex = index;
+        showToast(`구간 시작점 선택됨 (${index + 1}번). 끝 구절을 선택하세요.`, "info");
+      } else if (rangeEndpoints.length === 1) {
+        if (rangeEndpoints[0] === index) {
+          showToast("다른 구절을 선택해 구간을 완성하세요.", "info");
+          return;
+        }
+        const start = Math.min(rangeEndpoints[0], index);
+        const end = Math.max(rangeEndpoints[0], index);
+        rangeEndpoints = [start, end];
+        currentIndex = start;
+        showToast(`${start + 1}번 ~ ${end + 1}번 구간 설정 완료 (${end - start + 1}개 구절)`, "success");
+      } else if (rangeEndpoints.length === 2) {
+        let start = Math.min(rangeEndpoints[0], rangeEndpoints[1]);
+        let end = Math.max(rangeEndpoints[0], rangeEndpoints[1]);
+
+        if (index < start) {
+          // 현재 선택된 구간보다 앞 구절을 누르면 앞부분만 변경
+          start = index;
+          rangeEndpoints = [start, end];
+          currentIndex = start;
+          showToast(`구간 앞부분 변경: ${start + 1}번 ~ ${end + 1}번 (${end - start + 1}개 구절)`, "success");
+        } else if (index > end) {
+          // 현재 선택된 구간보다 뒷 구절을 누르면 뒷부분만 확장
+          end = index;
+          rangeEndpoints = [start, end];
+          currentIndex = start;
+          showToast(`구간 뒷부분 확장: ${start + 1}번 ~ ${end + 1}번 (${end - start + 1}개 구절)`, "success");
+        } else {
+          // 이미 선택된 구간 내부의 구절 클릭 시: 해당 구절을 새 시작점으로 구간을 처음부터 다시 설정
+          rangeEndpoints = [index];
+          currentIndex = index;
+          showToast(`구간 재설정: ${index + 1}번부터 시작. 끝 구절을 선택하세요.`, "info");
+        }
+      }
+
+      currentSetCycleCount = 0;
+      rebuildOrderIndices();
+      updateRepeatBadge();
+      renderVersePickerBar();
+      renderQuiz();
+
+      const statusText = document.getElementById('audio-status-text');
+      if (statusText) {
+        statusText.textContent = rangeEndpoints.length === 2
+          ? "구간 설정 완료 ([재생] 버튼을 누르세요)"
+          : "끝 구절을 하나 더 선택하세요";
+      }
+    }
+
+    function toggleVerseSelection(index) {
+      isExplicitlyPaused = true;
+      const player = document.getElementById('main-audio-player');
+      if (player) player.pause();
+
+      if (selectedVerseIndices.has(index)) {
+        if (selectedVerseIndices.size <= 1) {
+          showToast("최소 1개 이상의 구절을 선택해야 합니다.", "info");
+          return;
+        }
+        selectedVerseIndices.delete(index);
+      } else {
+        selectedVerseIndices.add(index);
+      }
+
+      rebuildOrderIndices();
+      if (!selectedVerseIndices.has(currentIndex) && orderIndices.length > 0) {
+        currentIndex = orderIndices[0];
+      }
+
+      currentSetCycleCount = 0;
+      updateRepeatBadge();
+      renderVersePickerBar();
+      renderQuiz();
+
+      const statusText = document.getElementById('audio-status-text');
+      if (statusText) statusText.textContent = "정지됨 ([재생] 버튼을 누르세요)";
+    }
+
+    function loadCurrentAudio(item) {
+      const player = document.getElementById('main-audio-player');
+      const filenameLabel = document.getElementById('audio-filename');
+      const titleLabel = document.getElementById('audio-song-title');
+      const statusText = document.getElementById('audio-status-text');
+      const trackNumber = document.getElementById('audio-track-number');
+      if (!player || !item) return;
+
+      const currentReqId = ++audioLoadRequestId;
+
+      currentPlayedCount = 0;
+      updateRepeatBadge();
+
+      const itemNum = currentIndex + 1;
+      const isHymn = (itemNum >= 26 && itemNum <= 30);
+      const verseName = SPECIAL_VERSE_NAMES[itemNum] || item['구절'] || `${itemNum}절`;
+      const currentPosInScope = orderIndices.indexOf(currentIndex) + 1;
+      trackNumber.textContent = `#${currentPosInScope > 0 ? currentPosInScope : itemNum} / ${orderIndices.length}`;
+
+      const channelLabel = isHymn ? '찬송가' : (activeAudioChannel === '낭독' ? '끊어 읽기' : '자연스러운 읽기');
+      titleLabel.textContent = `요한복음 2장 ${verseName} (${channelLabel})`;
+
+      const targetName = resolveAudioName(item, itemNum);
+      filenameLabel.textContent = targetName;
+
+      player.src = mediaUrl(targetName);
+      player.load();
+      player.playbackRate = playbackRate;
+
+      if (isExplicitlyPaused) {
+        statusText.textContent = `대기 중 ([재생] 버튼을 누르세요)`;
+      } else {
+        statusText.textContent = `재생 준비 완료 (${playbackRate}x)`;
+
+        const shouldAutoAdvancePlay = isAutoPlay || playScopeMode === 'select' || playScopeMode === 'range';
+        if (shouldAutoAdvancePlay) {
+          const playPromise = player.play();
+          if (playPromise !== undefined) {
+            playPromise.then(() => {
+              if (currentReqId !== audioLoadRequestId) return;
+              isAudioUnlocked = true;
+              hideMobileAutoplayBanner();
+              statusText.textContent = `재생 중 (${playbackRate}x)`;
+            }).catch((e) => {
+              if (e.name !== 'AbortError') {
+                showMobileAutoplayBanner();
+              }
+            });
+          }
+        }
+      }
+
+      const curPos = orderIndices.indexOf(currentIndex);
+      if (curPos !== -1 && curPos + 1 < orderIndices.length) {
+        prefetchNextVerseMedia(orderIndices[curPos + 1]);
+      }
+    }
+
+    function triggerInitialAutoPlay() {
+      if (!isAutoPlay) return;
+      const player = document.getElementById('main-audio-player');
+      if (player && player.src) {
+        player.playbackRate = playbackRate;
+        const promise = player.play();
+        if (promise !== undefined) {
+          promise.then(() => {
+            isAudioUnlocked = true;
+            hideMobileAutoplayBanner();
+            document.getElementById('audio-status-text').textContent = `재생 중 (${playbackRate}x)`;
+          }).catch(() => showMobileAutoplayBanner());
+        }
+      } else {
+        setTimeout(() => {
+          if (player && player.src) {
+            player.play().then(() => {
+              isAudioUnlocked = true;
+              hideMobileAutoplayBanner();
+            }).catch(() => showMobileAutoplayBanner());
+          }
+        }, 600);
+      }
+    }
+
+    function showMobileAutoplayBanner() {
+      const banner = document.getElementById('mobile-autoplay-banner');
+      if (banner && isAutoPlay && !isAudioUnlocked) {
+        banner.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons({ root: banner });
+      }
+    }
+
+    function hideMobileAutoplayBanner() {
+      const banner = document.getElementById('mobile-autoplay-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function unlockAndPlayAudio() {
+      const player = document.getElementById('main-audio-player');
+      isAudioUnlocked = true;
+      hideMobileAutoplayBanner();
+      if (player && player.src) {
+        player.playbackRate = playbackRate;
+        player.play().then(() => {
+          document.getElementById('audio-status-text').textContent = `재생 중 (${playbackRate}x)`;
+        }).catch(err => console.log(err));
+      }
+    }
+
+    function setupMobileAudioUnlock() {
+      const unlockHandler = () => {
+        if (!isAudioUnlocked) {
+          const player = document.getElementById('main-audio-player');
+          if (player && player.src && isAutoPlay) {
+            player.play().then(() => {
+              isAudioUnlocked = true;
+              hideMobileAutoplayBanner();
+            }).catch(() => {});
+          }
+        }
+      };
+      window.addEventListener('touchstart', unlockHandler, { once: true, passive: true });
+      window.addEventListener('click', unlockHandler, { once: true, passive: true });
+    }
+
+    function loadCurrentImage(item) {
+      const imgElem = document.getElementById('current-case-image');
+      const placeholder = document.getElementById('image-placeholder');
+      const filenameLabel = document.getElementById('image-filename');
+      if (!imgElem || !item) return;
+
+      const itemNum = currentIndex + 1;
+      const isHymn = (itemNum >= 26 && itemNum <= 30);
+
+      const targetName = resolveImageName(item, itemNum);
+      filenameLabel.textContent = targetName;
+      resetInlineImageZoom();
+
+      imgElem.onload = () => {
+        imgElem.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+      };
+      imgElem.onerror = () => {
+        imgElem.classList.add('hidden');
+        imgElem.removeAttribute('src');
+        placeholder.classList.remove('hidden');
+      };
+      imgElem.src = mediaUrl(targetName);
+    }
+
+    function zoomInlineImage(delta) {
+      inlineZoomScale = Math.max(0.5, Math.min(4.0, inlineZoomScale + delta));
+      if (inlineZoomScale <= 1.0) {
+        inlinePanX = 0;
+        inlinePanY = 0;
+      }
+      updateInlineZoomTransform();
+    }
+
+    function resetInlineImageZoom() {
+      inlineZoomScale = 1.0;
+      inlinePanX = 0;
+      inlinePanY = 0;
+      updateInlineZoomTransform();
+    }
+
+    function handleInlineWheel(event) {
+      event.preventDefault();
+      zoomInlineImage(event.deltaY < 0 ? 0.15 : -0.15);
+    }
+
+    function updateInlineZoomTransform() {
+      const imgElem = document.getElementById('current-case-image');
+      const badge = document.getElementById('inline-zoom-percent');
+      const viewport = document.getElementById('inline-image-viewport');
+      const guideBadge = document.getElementById('inline-drag-guide-badge');
+
+      if (imgElem) {
+        imgElem.style.transform = `translate(${inlinePanX}px, ${inlinePanY}px) scale(${inlineZoomScale})`;
+      }
+      if (badge) {
+        badge.textContent = `${Math.round(inlineZoomScale * 100)}%`;
+      }
+      if (viewport) {
+        if (inlineZoomScale > 1.001) {
+          viewport.style.touchAction = 'none';
+          viewport.classList.remove('cursor-default');
+          viewport.classList.add('cursor-grab');
+        } else {
+          viewport.style.touchAction = 'pan-y';
+          viewport.classList.remove('cursor-grab', 'cursor-grabbing');
+          viewport.classList.add('cursor-default');
+        }
+      }
+      if (guideBadge) {
+        if (inlineZoomScale > 1.001) {
+          guideBadge.innerHTML = `<i data-lucide="move" class="w-3.5 h-3.5 text-indigo-600"></i> <span class="text-indigo-700 font-semibold">드래그: 자유 이동 / 휠: 줌</span>`;
+        } else {
+          guideBadge.innerHTML = `<i data-lucide="zoom-in" class="w-3.5 h-3.5 text-indigo-500"></i> <span>확대 시 이동 가능 (휠 스크롤로 줌 조절)</span>`;
+        }
+        if (window.lucide) lucide.createIcons({ root: guideBadge });
+      }
+    }
+
+    function setupImagePanController(viewportId, onPanUpdate, allowDragCheck = null) {
+      const viewport = document.getElementById(viewportId);
+      if (!viewport) return;
+
+      let isDragging = false;
+      let startPointerX = 0;
+      let startPointerY = 0;
+
+      viewport.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        if (allowDragCheck && !allowDragCheck()) return;
+
+        isDragging = true;
+        startPointerX = e.clientX;
+        startPointerY = e.clientY;
+        viewport.setPointerCapture(e.pointerId);
+        viewport.classList.add('cursor-grabbing');
+        viewport.classList.remove('cursor-grab', 'cursor-default');
+      });
+
+      viewport.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - startPointerX;
+        const dy = e.clientY - startPointerY;
+        startPointerX = e.clientX;
+        startPointerY = e.clientY;
+        onPanUpdate(dx, dy);
+      });
+
+      const endDrag = (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        try {
+          viewport.releasePointerCapture(e.pointerId);
+        } catch (_) {}
+        viewport.classList.remove('cursor-grabbing');
+        if (allowDragCheck && allowDragCheck()) {
+          viewport.classList.add('cursor-grab');
+        } else {
+          viewport.classList.add('cursor-default');
+        }
+      };
+
+      viewport.addEventListener('pointerup', endDrag);
+      viewport.addEventListener('pointercancel', endDrag);
+    }
+
+    function openImagePopupModal() {
+      const currentImg = document.getElementById('current-case-image');
+      const modal = document.getElementById('image-zoom-modal');
+      const modalTargetImg = document.getElementById('modal-target-image');
+      const modalTitle = document.getElementById('modal-image-title');
+
+      if (!currentImg || !currentImg.src || currentImg.classList.contains('hidden')) {
+        showToast("표시할 성화 이미지가 없습니다.", "info");
+        return;
+      }
+
+      const item = quizList[currentIndex] || defaultBibleData[currentIndex] || {};
+      modalTitle.textContent = `요한복음 2장 ${item['구절'] || ''} 성화 삽화`;
+
+      modalTargetImg.src = currentImg.src;
+      modalZoomScale = 1.0;
+      modalPanX = 0;
+      modalPanY = 0;
+      updateModalZoomTransform();
+
+      modal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons({ root: modal });
+    }
+
+    function closeImagePopupModal() {
+      document.getElementById('image-zoom-modal').classList.add('hidden');
+    }
+
+    function handleModalBackdropClick(event) {
+      if (event.target.id === 'image-zoom-modal') closeImagePopupModal();
+    }
+
+    function zoomModalImage(delta) {
+      modalZoomScale = Math.max(0.4, Math.min(4.5, modalZoomScale + delta));
+      if (modalZoomScale <= 1.0) {
+        modalPanX = 0;
+        modalPanY = 0;
+      }
+      updateModalZoomTransform();
+    }
+
+    function resetModalImageZoom() {
+      modalZoomScale = 1.0;
+      modalPanX = 0;
+      modalPanY = 0;
+      updateModalZoomTransform();
+    }
+
+    function handleModalWheel(event) {
+      event.preventDefault();
+      zoomModalImage(event.deltaY < 0 ? 0.15 : -0.15);
+    }
+
+    function updateModalZoomTransform() {
+      const modalTargetImg = document.getElementById('modal-target-image');
+      const badge = document.getElementById('modal-zoom-percent');
+      if (modalTargetImg) {
+        modalTargetImg.style.transform = `translate(${modalPanX}px, ${modalPanY}px) scale(${modalZoomScale})`;
+      }
+      if (badge) {
+        badge.textContent = `${Math.round(modalZoomScale * 100)}%`;
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeImagePopupModal();
+    });
+
+    function setStudyMethod(method) {
+      studyMethod = method;
+      const on = "px-2.5 py-1 rounded-md bg-white shadow-xs text-indigo-700 font-bold flex items-center gap-1";
+      const off = "px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900 flex items-center gap-1";
+      const isTyping = method === 'typing';
+      document.getElementById('type-mode-typing').className = isTyping ? on : off;
+      document.getElementById('type-mode-flash').className = isTyping ? off : on;
+      document.getElementById('typing-actions').classList.toggle('hidden', !isTyping);
+      document.getElementById('flash-actions').classList.toggle('hidden', isTyping);
+      renderQuiz();
+    }
+
+    function getBlankPercentage(level) {
+      switch(parseInt(level, 10)) {
+        case 1: return 0.20;
+        case 2: return 0.35;
+        case 3: return 0.50;
+        case 4: return 0.70;
+        default: return 0.35;
+      }
+    }
+
+    function generateBlanksForText(rawText, ratio) {
+      if (!rawText) return { tokens: [], blankIndices: new Set() };
+      const tokens = rawText.split(/([ \t\n\r,.;:·'"“”/\[\]()?!]+)/);
+      const eligible = [];
+
+      tokens.forEach((t, i) => {
+        const clean = t.replace(/[^a-zA-Z가-힣0-9]/g, '');
+        if (clean.length >= 2) {
+          eligible.push({ index: i, word: clean, fullToken: t });
+        }
+      });
+
+      const count = Math.max(1, Math.round(eligible.length * ratio));
+      const shuffled = shuffle(eligible);
+      const selectedIndices = new Set(shuffled.slice(0, count).map(e => e.index));
+
+      return { tokens, blankIndices: selectedIndices };
+    }
+
+    function renderQuizSection(sectionKey, rawText, containerId, sectionPrefix) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      if (!rawText || !rawText.trim()) {
+        container.innerHTML = '<span class="text-slate-400 italic text-sm">등록된 텍스트가 없습니다.</span>';
+        return;
+      }
+
+      const ratio = getBlankPercentage(difficultyLevel);
+      const { tokens, blankIndices } = generateBlanksForText(rawText, ratio);
+      const frag = document.createDocumentFragment();
+
+      tokens.forEach((tok, idx) => {
+        if (blankIndices.has(idx)) {
+          const cleanWord = tok.replace(/[^a-zA-Z가-힣0-9]/g, '');
+          const blankId = `${sectionPrefix}-blank-${idx}`;
+          const placeholder = (hintMode === 'chosung')
+            ? cleanWord.charAt(0) + '·'.repeat(Math.max(1, cleanWord.length - 1))
+            : '·'.repeat(cleanWord.length);
+
+          const calcWidth = Math.max(52, cleanWord.length * 14 + 16);
+
+          if (studyMethod === 'typing') {
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'blank-input';
+            input.id = blankId;
+            input.style.width = `${calcWidth}px`;
+            input.placeholder = placeholder;
+            input.dataset.answer = cleanWord;
+
+            input.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                checkSingleInput(input);
+                focusNextBlank(blankId);
+              }
+            });
+            input.addEventListener('input', () => {
+              input.classList.remove('correct', 'wrong');
+              updateScoreDisplay();
+            });
+
+            frag.appendChild(input);
+            currentBlanks.push({ id: blankId, answer: cleanWord, inputElem: input, type: 'typing' });
+          } else {
+            const flashBtn = document.createElement('button');
+            flashBtn.id = blankId;
+            flashBtn.className = 'flash-blank-btn hidden-mode';
+            flashBtn.style.minWidth = `${calcWidth}px`;
+            flashBtn.dataset.answer = cleanWord;
+            flashBtn.dataset.hint = placeholder;
+            flashBtn.dataset.isRevealed = "false";
+            flashBtn.innerHTML = `<span>${placeholder}</span>`;
+
+            flashBtn.addEventListener('click', () => {
+              const isRev = flashBtn.dataset.isRevealed === "true";
+              if (isRev) {
+                flashBtn.dataset.isRevealed = "false";
+                flashBtn.className = 'flash-blank-btn hidden-mode';
+                flashBtn.innerHTML = `<span>${placeholder}</span>`;
+              } else {
+                flashBtn.dataset.isRevealed = "true";
+                flashBtn.className = 'flash-blank-btn revealed-mode';
+                flashBtn.innerHTML = cleanWord;
+              }
+              updateScoreDisplay();
+            });
+
+            frag.appendChild(flashBtn);
+            currentBlanks.push({ id: blankId, answer: cleanWord, placeholder, elem: flashBtn, type: 'flash' });
+          }
+        } else {
+          if (tok.includes('\n')) {
+            const lines = tok.split('\n');
+            lines.forEach((l, li) => {
+              if (li > 0) frag.appendChild(document.createElement('br'));
+              if (l) frag.appendChild(document.createTextNode(l));
+            });
+          } else {
+            frag.appendChild(document.createTextNode(tok));
+          }
+        }
+      });
+
+      container.replaceChildren(frag);
+    }
+
+    function renderQuiz() {
+      if (!quizList || quizList.length === 0) return;
+      
+      if (currentIndex < 0 || currentIndex >= quizList.length) {
+        currentIndex = (orderIndices.length > 0 && orderIndices[0] >= 0 && orderIndices[0] < quizList.length) 
+          ? orderIndices[0] 
+          : 0;
+      }
+
+      const item = quizList[currentIndex] || defaultBibleData[currentIndex] || defaultBibleData[0];
+      if (!item) return;
+
+      const itemNum = currentIndex + 1;
+      const verseTitle = SPECIAL_VERSE_NAMES[itemNum] || item['구절'] || `${itemNum}절`;
+      const currentPosInScope = orderIndices.indexOf(currentIndex) + 1;
+
+      const badgeCaseNo = document.getElementById('badge-case-no');
+      const badgeSeq = document.getElementById('badge-seq');
+      const quizTitle = document.getElementById('quiz-title');
+
+      if (badgeCaseNo) badgeCaseNo.textContent = verseTitle;
+      if (badgeSeq) badgeSeq.textContent = `#${currentPosInScope > 0 ? currentPosInScope : itemNum} / ${orderIndices.length}`;
+      if (quizTitle) quizTitle.textContent = `요한복음 2장 ${verseTitle}`;
+
+      currentBlanks = [];
+      renderQuizSection('영문', item['영문'] || '', 'quiz-container-english', 'en');
+      renderQuizSection('독음', item['독음'] || '', 'quiz-container-pron', 'pron');
+
+      updateScoreDisplay();
+      const feedback = document.getElementById('result-feedback');
+      if (feedback) feedback.innerHTML = '';
+
+      loadCurrentAudio(item);
+      loadCurrentImage(item);
+    }
+
+    function revealAllFlashcards() {
+      currentBlanks.forEach(b => {
+        if (b.type === 'flash') {
+          b.elem.dataset.isRevealed = "true";
+          b.elem.className = 'flash-blank-btn revealed-mode';
+          b.elem.innerHTML = b.answer;
+        }
+      });
+      updateScoreDisplay();
+    }
+
+    function hideAllFlashcards() {
+      currentBlanks.forEach(b => {
+        if (b.type === 'flash') {
+          b.elem.dataset.isRevealed = "false";
+          b.elem.className = 'flash-blank-btn hidden-mode';
+          b.elem.innerHTML = `<span>${b.placeholder}</span>`;
+        }
+      });
+      updateScoreDisplay();
+    }
+
+    function checkSingleInput(input) {
+      const user = input.value.trim().toLowerCase();
+      const exp = input.dataset.answer.trim().toLowerCase();
+      if (user === exp) {
+        input.classList.add('correct');
+        input.classList.remove('wrong');
+        return true;
+      } else if (user.length > 0) {
+        input.classList.add('wrong');
+        input.classList.remove('correct');
+      }
+      return false;
+    }
+
+    function checkAllAnswers() {
+      let correct = 0;
+      currentBlanks.forEach(b => {
+        if (b.inputElem && checkSingleInput(b.inputElem)) correct++;
+      });
+      const total = currentBlanks.length;
+      const feedback = document.getElementById('result-feedback');
+      const pct = Math.round((correct / (total || 1)) * 100);
+      feedback.innerHTML = `<span class="text-indigo-600 font-extrabold">${correct} / ${total} 정답 (${pct}%)</span>`;
+    }
+
+    function resetCurrentQuiz() {
+      if (studyMethod === 'typing') {
+        currentBlanks.forEach(b => {
+          if (b.inputElem) {
+            b.inputElem.value = '';
+            b.inputElem.classList.remove('correct', 'wrong');
+          }
+        });
+      } else {
+        hideAllFlashcards();
+      }
+      updateScoreDisplay();
+    }
+
+    function toggleRevealAnswers() {
+      isRevealed = !isRevealed;
+      const btn = document.getElementById('btn-reveal-all');
+      if (isRevealed) {
+        currentBlanks.forEach(b => {
+          if (b.inputElem) {
+            b.inputElem.value = b.answer;
+            b.inputElem.classList.add('correct');
+          }
+        });
+        btn.innerHTML = `<i data-lucide="eye-off" class="w-4 h-4"></i> 정답 가리기`;
+      } else {
+        resetCurrentQuiz();
+        btn.innerHTML = `<i data-lucide="eye" class="w-4 h-4"></i> 정답 확인`;
+      }
+      if (window.lucide) lucide.createIcons({ root: btn });
+    }
+
+    function focusNextBlank(currentId) {
+      const idx = currentBlanks.findIndex(b => b.id === currentId);
+      if (idx !== -1 && idx < currentBlanks.length - 1) {
+        currentBlanks[idx + 1].inputElem.focus();
+      } else {
+        checkAllAnswers();
+      }
+    }
+
+    function updateScoreDisplay() {
+      let answered = 0;
+      if (studyMethod === 'typing') {
+        currentBlanks.forEach(b => {
+          if (b.inputElem && b.inputElem.value.trim().length > 0) answered++;
+        });
+      } else {
+        currentBlanks.forEach(b => {
+          if (b.elem && b.elem.dataset.isRevealed === "true") answered++;
+        });
+      }
+      document.getElementById('score-counter').textContent = `진행도: ${answered} / ${currentBlanks.length}`;
+    }
+
+    function quickAdjustFontSize(delta) {
+      baseFontSize = Math.max(12, Math.min(24, baseFontSize + delta));
+      applyTypographyStyles();
+    }
+
+    function changeLineHeight(val) {
+      baseLineHeight = parseFloat(val) || 1.75;
+      applyTypographyStyles();
+    }
+
+    function applyTypographyStyles() {
+      document.querySelectorAll('.quiz-text-body').forEach(el => {
+        el.style.fontSize = `${baseFontSize}px`;
+        el.style.lineHeight = String(baseLineHeight);
+      });
+    }
+
+    function switchAudioChannel(ch) {
+      activeAudioChannel = ch;
+      const on = "px-3.5 py-1.5 rounded-lg bg-white text-indigo-700 font-extrabold text-xs sm:text-sm shadow-xs transition-all flex items-center gap-1.5";
+      const off = "px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5";
+      document.getElementById('btn-audio-ch1').className = (ch === '낭독') ? on : off;
+      document.getElementById('btn-audio-ch2').className = (ch === '낭독') ? off : on;
+      const item = quizList[currentIndex];
+      if (item) loadCurrentAudio(item);
+    }
+
+    function setPlayRepeatCount(val) {
+      targetRepeatCount = parseInt(val, 10) || 1;
+      currentSetCycleCount = 0;
+      currentPlayedCount = 0;
+      
+      const headerSelect = document.getElementById('header-repeat-select');
+      const playerSelect = document.getElementById('audio-repeat-select');
+      if (headerSelect && headerSelect.value !== String(targetRepeatCount)) {
+        headerSelect.value = String(targetRepeatCount);
+      }
+      if (playerSelect && playerSelect.value !== String(targetRepeatCount)) {
+        playerSelect.value = String(targetRepeatCount);
+      }
+      updateRepeatBadge();
+    }
+
+    function updateRepeatBadge() {
+      const badge = document.getElementById('audio-repeat-badge');
+      if (!badge) return;
+
+      if (playScopeMode === 'select' || playScopeMode === 'range') {
+        const modeLabel = playScopeMode === 'range' ? '구간반복' : '세트반복';
+        badge.textContent = `${modeLabel} ${currentSetCycleCount} / ${targetRepeatCount}회 (${orderIndices.length}개)`;
+      } else {
+        badge.textContent = `${currentPlayedCount} / ${targetRepeatCount}회 완료`;
+      }
+    }
+
+    function handleSpeedSlider(val) {
+      setPlaybackSpeed(parseFloat(val));
+    }
+
+    function adjustPlaybackSpeed(delta) {
+      const nextRate = Math.max(0.5, Math.min(2.0, playbackRate + delta));
+      setPlaybackSpeed(nextRate);
+    }
+
+    function setPlaybackSpeed(rate) {
+      playbackRate = parseFloat(rate.toFixed(2));
+      const player = document.getElementById('main-audio-player');
+      if (player) player.playbackRate = playbackRate;
+
+      const slider = document.getElementById('speed-scroll-slider');
+      if (slider) slider.value = playbackRate;
+
+      const label = document.getElementById('speed-display-label');
+      if (label) label.textContent = playbackRate.toFixed(2);
+
+      const headerSpeedLabel = document.getElementById('header-speed-display');
+      if (headerSpeedLabel) {
+        headerSpeedLabel.textContent = `${Number(playbackRate.toFixed(2))}x`;
+      }
+
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        const s = parseFloat(btn.dataset.speed);
+        if (Math.abs(s - playbackRate) < 0.01) {
+          btn.className = "speed-btn px-2 py-0.5 rounded bg-indigo-600 text-white font-bold transition shadow-xs";
+        } else {
+          btn.className = "speed-btn px-2 py-0.5 rounded bg-slate-100 hover:bg-indigo-50 text-slate-600 font-bold transition";
+        }
+      });
+    }
+
+    function playCurrentAudio() {
+      if (playScopeMode === 'range' && rangeEndpoints.length < 2) {
+        showToast("구간재생을 위해 시작과 끝 2개 구절을 먼저 선택해주세요.", "error");
+        return;
+      }
+
+      isExplicitlyPaused = false;
+
+      if ((playScopeMode === 'select' || playScopeMode === 'range') && orderIndices.length > 0) {
+        const firstSelectedIdx = orderIndices[0];
+        if (!orderIndices.includes(currentIndex) || (currentIndex !== firstSelectedIdx && currentPlayedCount === 0 && currentSetCycleCount === 0)) {
+          currentIndex = firstSelectedIdx;
+          renderVersePickerBar();
+          renderQuiz();
+          return;
+        }
+      }
+
+      const player = document.getElementById('main-audio-player');
+      if (player && player.src) {
+        player.playbackRate = playbackRate;
+        player.play().then(() => {
+          isAudioUnlocked = true;
+          hideMobileAutoplayBanner();
+          document.getElementById('audio-status-text').textContent = `재생 중 (${playbackRate}x)`;
+        }).catch(() => {
+          showToast("화면 터치 후 재생 버튼을 눌러주세요.", "info");
+        });
+      } else {
+        showToast("재생할 음원이 준비 중입니다.", "info");
+      }
+    }
+
+    function pauseAudio() {
+      isExplicitlyPaused = true;
+      const player = document.getElementById('main-audio-player');
+      if (player) {
+        player.pause();
+        document.getElementById('audio-status-text').textContent = "일시정지됨";
+      }
+    }
+
+    function stopAudio() {
+      isExplicitlyPaused = true;
+      const player = document.getElementById('main-audio-player');
+      if (player) {
+        player.pause();
+        player.currentTime = 0;
+        const seekSlider = document.getElementById('audio-seek-slider');
+        if (seekSlider) seekSlider.value = 0;
+        const curTime = document.getElementById('audio-current-time');
+        if (curTime) curTime.textContent = "00:00";
+        const indicator = document.getElementById('audio-play-indicator');
+        if (indicator) indicator.className = "w-2 h-2 rounded-full bg-slate-400";
+        document.getElementById('audio-status-text').textContent = "정지됨 ([재생] 버튼을 누르세요)";
+      }
+    }
+
+    function prevAudioTrack() { prevQuestion(); }
+    function nextAudioTrack() { nextQuestion(); }
+
+    function prevQuestion() {
+      if (orderIndices.length === 0) return;
+      const pos = orderIndices.indexOf(currentIndex);
+      jumpToVerseIndex(pos > 0 ? orderIndices[pos - 1] : orderIndices[orderIndices.length - 1]);
+    }
+
+    function nextQuestion() {
+      if (orderIndices.length === 0) return;
+
+      const pos = orderIndices.indexOf(currentIndex);
+      if (pos !== -1 && pos < orderIndices.length - 1) {
+        jumpToVerseIndex(orderIndices[pos + 1]);
+      } else {
+        if (playScopeMode === 'select' || playScopeMode === 'range') {
+          currentSetCycleCount++;
+          updateRepeatBadge();
+          if (currentSetCycleCount < targetRepeatCount) {
+            jumpToVerseIndex(orderIndices[0]);
+          } else {
+            pauseAudio();
+            const label = playScopeMode === 'range' ? '구간' : '선택 구절 세트';
+            document.getElementById('audio-status-text').textContent = `${label} ${targetRepeatCount}회 반복 완료`;
+            showToast(`${label} ${targetRepeatCount}회 반복 완료`, "success");
+            currentSetCycleCount = 0;
+          }
+        } else {
+          if (isAutoPlay) jumpToVerseIndex(orderIndices[0]);
+        }
+      }
+    }
+
+    function toggleAutoPlay() {
+      isAutoPlay = !isAutoPlay;
+      const btn = document.getElementById('btn-toggle-autoplay');
+      if (isAutoPlay) {
+        btn.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-indigo-300 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 flex items-center gap-1.5 transition";
+        btn.innerHTML = `<i data-lucide="volume-2" class="w-3.5 h-3.5 text-indigo-600"></i><span id="label-autoplay">자동 재생 ON</span>`;
+      } else {
+        btn.className = "px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1.5 transition";
+        btn.innerHTML = `<i data-lucide="volume-x" class="w-3.5 h-3.5 text-slate-500"></i><span id="label-autoplay">자동 재생 OFF</span>`;
+      }
+      if (window.lucide) lucide.createIcons({ root: btn });
+    }
+
+    function setupAudioEvents() {
+      const player = document.getElementById('main-audio-player');
+      const seekSlider = document.getElementById('audio-seek-slider');
+      const curTime = document.getElementById('audio-current-time');
+      const durTime = document.getElementById('audio-duration-time');
+      const indicator = document.getElementById('audio-play-indicator');
+
+      player.addEventListener('play', () => {
+        if (indicator) indicator.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+      });
+      player.addEventListener('error', () => {
+        if (!player.getAttribute('src')) return;
+        const st = document.getElementById('audio-status-text');
+        const fn = document.getElementById('audio-filename');
+        if (st) st.textContent = `음원을 불러올 수 없습니다 (${fn ? fn.textContent : ''})`;
+      });
+      player.addEventListener('pause', () => {
+        if (indicator) indicator.className = "w-2 h-2 rounded-full bg-slate-400";
+      });
+      player.addEventListener('timeupdate', () => {
+        if (player.duration) {
+          seekSlider.value = (player.currentTime / player.duration) * 100;
+          curTime.textContent = formatTime(player.currentTime);
+          durTime.textContent = formatTime(player.duration);
+        }
+      });
+      player.addEventListener('ended', () => {
+        if (playScopeMode === 'select' || playScopeMode === 'range') {
+          nextQuestion();
+        } else {
+          currentPlayedCount++;
+          updateRepeatBadge();
+          if (currentPlayedCount < targetRepeatCount) {
+            player.currentTime = 0;
+            player.play().catch(() => {});
+          } else {
+            currentPlayedCount = 0;
+            if (isAutoPlay) nextQuestion();
+          }
+        }
+      });
+    }
+
+    function formatTime(sec) {
+      if (isNaN(sec)) return "00:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function handleAudioSeek(val) {
+      const player = document.getElementById('main-audio-player');
+      if (player && player.duration) {
+        player.currentTime = (parseFloat(val) / 100) * player.duration;
+      }
+    }
+
+    function rebuildOrderIndices() {
+      if (playScopeMode === 'select') {
+        const sortedSelected = Array.from(selectedVerseIndices).sort((a, b) => {
+          const aIsHymn = (a >= 25);
+          const bIsHymn = (b >= 25);
+          if (aIsHymn !== bIsHymn) return aIsHymn ? 1 : -1;
+          return a - b;
+        });
+        orderIndices = (quizOrder === 'rand') ? shuffle(sortedSelected) : sortedSelected;
+      } else if (playScopeMode === 'range') {
+        if (rangeEndpoints.length === 2) {
+          const start = Math.min(rangeEndpoints[0], rangeEndpoints[1]);
+          const end = Math.max(rangeEndpoints[0], rangeEndpoints[1]);
+          const rangeArr = [];
+          for (let i = start; i <= end; i++) rangeArr.push(i);
+          orderIndices = (quizOrder === 'rand') ? shuffle(rangeArr) : rangeArr;
+        } else if (rangeEndpoints.length === 1) {
+          orderIndices = [rangeEndpoints[0]];
+        } else {
+          orderIndices = [];
+        }
+      } else {
+        const candidate = quizList.map((_, i) => i);
+        orderIndices = (quizOrder === 'rand') ? shuffle(candidate) : candidate;
+      }
+    }
+
+    function setPlayOrder(order) {
+      quizOrder = order;
+      const on = "px-2 py-0.5 rounded-lg text-xs font-semibold bg-white border border-indigo-500 text-indigo-700 shadow-xs";
+      const off = "px-2 py-0.5 rounded-lg text-xs font-semibold border border-slate-200 text-slate-600 hover:bg-slate-100";
+      document.getElementById('btn-order-seq').className = (order === 'seq') ? on : off;
+      document.getElementById('btn-order-rand').className = (order === 'rand') ? on : off;
+
+      updateHeaderPlayButtonLabel();
+      rebuildOrderIndices();
+      if (orderIndices.length > 0 && !orderIndices.includes(currentIndex)) {
+        currentIndex = orderIndices[0];
+      }
+      renderVersePickerBar();
+      renderQuiz();
+    }
+
+    function togglePlayOrder() {
+      const nextOrder = (quizOrder === 'seq') ? 'rand' : 'seq';
+      setPlayOrder(nextOrder);
+      showToast(nextOrder === 'rand' ? "랜덤 모드로 변경되었습니다." : "순차 모드로 변경되었습니다.", "info");
+    }
+
+    function updateHeaderPlayButtonLabel() {
+      const label = document.getElementById('label-header-order-mode');
+      const icon = document.getElementById('icon-header-order-mode');
+      const btn = document.getElementById('btn-header-order-toggle');
+      if (!label || !icon) return;
+
+      if (quizOrder === 'rand') {
+        label.textContent = "랜덤";
+        icon.setAttribute('data-lucide', 'shuffle');
+        if (btn) btn.title = "현재: 랜덤 재생 (클릭 시 순차 재생)";
+      } else {
+        label.textContent = "순차";
+        icon.setAttribute('data-lucide', 'arrow-right');
+        if (btn) btn.title = "현재: 순차 재생 (클릭 시 랜덤 재생)";
+      }
+      if (window.lucide) lucide.createIcons({ root: btn });
+    }
+
+    function changeDifficulty(val) {
+      difficultyLevel = parseInt(val, 10);
+      renderQuiz();
+    }
+
+    function setHintMode(mode) {
+      hintMode = mode;
+      const on = "px-2 py-0.5 rounded-md bg-white shadow-xs text-indigo-700 font-bold";
+      const off = "px-2 py-0.5 rounded-md text-slate-600 hover:text-slate-900";
+      document.getElementById('hint-none').className = (mode === 'none') ? on : off;
+      document.getElementById('hint-chosung').className = (mode === 'chosung') ? on : off;
+      renderQuiz();
+    }
+
+    function toggleDrawingPad() {
+      isDrawingPadOpen = !isDrawingPadOpen;
+      const pad = document.getElementById('tablet-pen-container');
+      pad.classList.toggle('hidden', !isDrawingPadOpen);
+      if (isDrawingPadOpen) setupCanvas();
+    }
+
+    function setupCanvas() {
+      const canvas = document.getElementById('stylus-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.round(rect.width * dpr);
+      const h = Math.round(rect.height * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (canvasInitialized) return;
+      canvasInitialized = true;
+
+      let lastX = 0, lastY = 0;
+      const pos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        return [e.clientX - r.left, e.clientY - r.top];
+      };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        isDrawing = true;
+        canvas.setPointerCapture(e.pointerId);
+        [lastX, lastY] = pos(e);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!isDrawing) return;
+        const [x, y] = pos(e);
+        ctx.globalCompositeOperation = isEraser ? 'destination-out' : 'source-over';
+        ctx.strokeStyle = penColor;
+        ctx.lineWidth = isEraser ? 16 : penWidth;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        lastX = x;
+        lastY = y;
+      });
+      const stopDraw = () => { isDrawing = false; };
+      canvas.addEventListener('pointerup', stopDraw);
+      canvas.addEventListener('pointercancel', stopDraw);
+    }
+
+    function setPenColor(color) {
+      penColor = color;
+      isEraser = false;
+      document.getElementById('btn-eraser').classList.remove('bg-indigo-600', 'text-white');
+    }
+    function toggleEraser() {
+      isEraser = !isEraser;
+      document.getElementById('btn-eraser').classList.toggle('bg-indigo-600', isEraser);
+      document.getElementById('btn-eraser').classList.toggle('text-white', isEraser);
+    }
+    function clearCanvasPad() {
+      const canvas = document.getElementById('stylus-canvas');
+      if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    window.onload = function() {
+      isVersePickerCollapsed = checkIsMobileDevice();
+      updateCollapseButtonUI();
+
+      setupAudioEvents();
+      setupMobileAudioUnlock();
+
+      setupImagePanController('inline-image-viewport', (dx, dy) => {
+        inlinePanX += dx;
+        inlinePanY += dy;
+        updateInlineZoomTransform();
+      }, () => inlineZoomScale > 1.001);
+
+      setupImagePanController('modal-zoom-viewport', (dx, dy) => {
+        modalPanX += dx;
+        modalPanY += dy;
+        updateModalZoomTransform();
+      });
+
+      setPlaybackSpeed(0.8);
+      updateHeaderPlayButtonLabel();
+      rebuildOrderIndices();
+      currentIndex = orderIndices.length > 0 ? orderIndices[0] : 0; // 초기 시작: 구간재생 첫 구절(1절)
+      renderVersePickerBar();
+      renderQuiz();
+      applyTypographyStyles();
+      if (window.lucide) lucide.createIcons();
+
+      setTimeout(syncFromRemote, 200);
+    };
+  </script>
+</body>
+</html>
